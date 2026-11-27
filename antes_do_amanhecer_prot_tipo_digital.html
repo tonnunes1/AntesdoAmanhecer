@@ -992,6 +992,68 @@
       letter-spacing: 0.05em;
     }
 
+    /* Toast de aviso (necessidade atendida, etc.) */
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(160deg, #10241c 0%, #0b1a14 100%);
+      border: 2px solid #22c55e;
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), 0 0 26px rgba(34, 197, 94, 0.35);
+      animation: toastIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      max-width: 420px;
+    }
+
+    .toast.leaving {
+      animation: toastOut 0.3s ease-in forwards;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(-24px) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes toastOut {
+      from { transform: translateY(0) scale(1); opacity: 1; }
+      to { transform: translateY(-18px) scale(0.92); opacity: 0; }
+    }
+
+    .toast-icon {
+      font-size: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+    }
+
+    .toast-body { display: flex; flex-direction: column; gap: 1px; }
+
+    .toast-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+
+    .toast-desc {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
     .modal-icon {
       font-size: 46px;
       margin-bottom: 10px;
@@ -1512,6 +1574,9 @@
     </div>
   </div>
 
+  <!-- Toasts de aviso (necessidade atendida, etc.) -->
+  <div id="toast-stack" class="toast-stack"></div>
+
   <script>
     (function () {
       'use strict';
@@ -1635,18 +1700,24 @@
           needType: 'faminto',
           label: 'Faminto',
           emoji: '🍒',
+          fulfilledLabel: 'Alimentado',
+          fulfilledEmoji: '😋',
           hint: 'Exige 1 Alimento via Cuidar Filhote; atrai a Coruja com mais facilidade.'
         },
         {
           needType: 'medroso',
           label: 'Medroso',
           emoji: '😨',
+          fulfilledLabel: 'Acalmado',
+          fulfilledEmoji: '😌',
           hint: 'Assusta-se quando predador entra em Alerta; exige 1 Energia para acalmar.'
         },
         {
           needType: 'sonolento',
           label: 'Sonolento',
           emoji: '😴',
+          fulfilledLabel: 'Confortado',
+          fulfilledEmoji: '😊',
           hint: 'Passa silencioso pela Serpente, mas exige conforto (1 Energia) e não voa com Exaustos.'
         }
       ];
@@ -1990,6 +2061,8 @@
             needType: arch.needType,
             needLabel: arch.label,
             needEmoji: arch.emoji,
+            fulfilledLabel: arch.fulfilledLabel,
+            fulfilledEmoji: arch.fulfilledEmoji,
             needFulfilled: false,
             startled: false,
             hexId: 'hex-0',
@@ -2551,9 +2624,12 @@
           return;
         }
 
-        const targetBaby = state.babies.find(
+        const candidates = state.babies.filter(
           (b) => !b.inShelter && (b.carriedByBatId === bat.id || b.hexId === bat.hexId)
         );
+        // Prioriza um filhote cuja necessidade ainda está pendente;
+        // se todos já foram atendidos, usa o primeiro para exibir o aviso.
+        const targetBaby = candidates.find((b) => !b.needFulfilled) || candidates[0];
 
         if (!targetBaby) {
           setActionHint('Nenhum Filhote no seu hexágono ou colo para cuidar.');
@@ -2580,7 +2656,7 @@
             return;
           }
           bat.carriedFood -= 1;
-          targetBaby.needFulfilled = true;
+          fulfillBabyNeed(targetBaby, bat);
           addLog(`🍒 ${bat.name} alimentou ${targetBaby.name}! Necessidade atendida.`, 'good');
           setActionHint(`${targetBaby.name} foi alimentado!`);
           checkVictoryConditions();
@@ -2595,7 +2671,7 @@
             return;
           }
           bat.energy -= 1;
-          targetBaby.needFulfilled = true;
+          fulfillBabyNeed(targetBaby, bat);
           addLog(`✨ ${bat.name} confortou ${targetBaby.name} (${targetBaby.needLabel})! Necessidade atendida.`, 'good');
           setActionHint(`Necessidade de ${targetBaby.name} atendida!`);
           checkVictoryConditions();
@@ -2965,7 +3041,7 @@
             // Se for faminto e carregador tiver alimento, alimenta na chegada
             if (baby.needType === 'faminto' && !baby.needFulfilled && carrier && carrier.carriedFood > 0) {
               carrier.carriedFood -= 1;
-              baby.needFulfilled = true;
+              fulfillBabyNeed(baby, carrier);
             }
             if (baby.needFulfilled) {
               if (carrier) {
@@ -3074,6 +3150,37 @@
 
       function hideCardReveal() {
         document.getElementById('card-reveal').classList.remove('open');
+      }
+
+      // ===== Toast de aviso em destaque (necessidade atendida, etc.) =====
+      function showToast(icon, title, desc, durationMs) {
+        const stack = document.getElementById('toast-stack');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `
+          <div class="toast-icon">${icon}</div>
+          <div class="toast-body">
+            <div class="toast-title">${title}</div>
+            ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
+          </div>
+        `;
+        stack.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('leaving');
+          toast.addEventListener('animationend', () => toast.remove(), { once: true });
+        }, durationMs || 3200);
+      }
+
+      // Marca a necessidade do filhote como atendida e exibe o aviso em destaque.
+      function fulfillBabyNeed(baby, byBat) {
+        if (baby.needFulfilled) return;
+        baby.needFulfilled = true;
+        const who = byBat ? byBat.name : 'A colônia';
+        showToast(
+          baby.fulfilledEmoji,
+          `Necessidade de ${baby.name} atendida!`,
+          `${who} ${baby.needType === 'faminto' ? 'alimentou' : baby.needType === 'medroso' ? 'acalmou' : 'confortou'} o filhote — agora está ${baby.fulfilledLabel.toLowerCase()}.`
+        );
       }
 
       function setActionHint(text) {
@@ -3420,7 +3527,7 @@
           const babyNames = bat.carriedBabies
             .map((id) => state.babies.find((b) => b.id === id))
             .filter(Boolean)
-            .map((b) => `${b.needEmoji}${b.name}`)
+            .map((b) => `${b.needFulfilled ? b.fulfilledEmoji : b.needEmoji}${b.name}`)
             .join(', ');
 
           card.innerHTML = `
@@ -3477,9 +3584,11 @@
 
           const item = document.createElement('div');
           item.className = 'status-item';
+          const statusEmoji = baby.needFulfilled ? baby.fulfilledEmoji : baby.needEmoji;
+          const statusLabel = baby.needFulfilled ? baby.fulfilledLabel : baby.needLabel;
           item.innerHTML = `
             <div class="status-row">
-              <strong>${BABY_BAT_SVG} ${baby.name} (${baby.needEmoji} ${baby.needLabel})</strong>
+              <strong>${BABY_BAT_SVG} ${baby.name} (${statusEmoji} ${statusLabel})</strong>
               <span class="tag ${baby.inShelter || baby.needFulfilled ? 'tag-ok' : 'tag-need'}">
                 ${baby.inShelter ? 'Acolhido' : baby.startled ? 'Assustado!' : baby.needFulfilled ? 'Atendido' : 'Pendente'}
               </span>

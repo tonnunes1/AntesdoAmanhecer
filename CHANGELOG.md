@@ -7,6 +7,19 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
+### 🍼 Aviso de necessidade atendida + mudança de status do filhote
+Quando a necessidade de um filhote é atendida (alimentar, acalmar ou confortar), agora aparece um **toast em destaque** na tela e o **status do filhote muda** no painel.
+
+- **Toast animado:** um aviso flutuante aparece no canto da tela com o emoji do estado atendido, o título "Necessidade de Filhote X atendida!" e uma descrição de quem atendeu e o que foi feito (ex.: "Raposa-voadora alimentou o filhote — agora está alimentado."). O toast some automaticamente após ~3 segundos com animação de saída.
+- **Mudança de status no painel:** o filhote passa a exibir o emoji e o rótulo do estado atendido em vez do estado pendente:
+  - 🍒 Faminto → **😋 Alimentado**
+  - 😨 Medroso → **😌 Acalmado**
+  - 😴 Sonolento → **😊 Confortado**
+- **Tag "Atendido":** o selo de status do filhote muda de "Pendente" para "Atendido" quando a necessidade é resolvida.
+- **Carta do morcego:** o filhote carregado também exibe o emoji do estado atendido na carta do morcego.
+- **Abrigo:** quando um filhote faminto chega ao Abrigo com um morcego carregando alimento, ele é alimentado automaticamente e o mesmo toast/status é aplicado.
+- **Correção de bug:** o botão "Cuidar Filhote" agora **prioriza um filhote com necessidade pendente** entre os candidatos no mesmo hexágono. Antes, ele sempre mirava o primeiro filhote da lista — então, após atender o Filhote 1, era impossível atender o Filhote 2 no mesmo hexágono. Agora, se o primeiro já foi atendido, o cuidado avança automaticamente para o próximo filhote pendente.
+
 ### 🔋 Morcego Exausto: só pode Descansar
 Quando um morcego fica com **0 de Energia**, a única ação permitida é **Descansar** (ou Encerrar Turno).
 
