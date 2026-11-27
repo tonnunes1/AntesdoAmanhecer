@@ -5,6 +5,20 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ---
 
+## [Não versionado] — 2026-11-28
+
+### 📡 Sonar do Morcego-orelhudo: escolha dos 2 hexágonos
+O **Morcego-orelhudo** agora **escolhe quais os dois hexágonos** seu Pulso de Sonar revela, em vez de revelar automaticamente o alvo + o primeiro vizinho não revelado.
+
+- **Fluxo em 2 passos:** ative o sonar → clique no **1º hexágono** (revelado na hora, marcado com selo "1º" e contorno âmbar) → clique no **2º hexágono** dentro do alcance para completar o pulso.
+- **Encerrar com 1:** clicar no **mesmo 1º hex** de novo encerra o pulso revelando apenas 1 hexágono (útil quando só há 1 alvo interessante no alcance).
+- **Energia:** o pulso custa 1 Energia no total (não por hex), como antes.
+- **Outros morcegos** (ex.: Raposa-voadora) mantêm o pulso único original — 1 hex por pulso.
+- **Texto da habilidade, modal "Como Jogar" e subrótulo do botão** atualizados para deixar a escolha explícita ("2 hexes (você escolhe)").
+- Estado transitório `sonarFirstHexId` limpo ao encerrar o turno e ao carregar jogo salvo.
+
+---
+
 ## [Não versionado] — 2026-11-27
 
 ### 😴 Regra do Descanso

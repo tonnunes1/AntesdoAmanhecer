@@ -1376,7 +1376,7 @@
         <p>No seu turno, combine quantas ações quiser enquanto houver Energia e Carga:</p>
         <ul>
           <li><strong>🪽 Voar (1+ Energia):</strong> move para 1 hexágono adjacente. Rios custam +1 (exceto Pescador).</li>
-          <li><strong>📡 Pulso de Sonar (1 Energia):</strong> revela um hexágono escuro no alcance <strong>sem disparar armadilhas</strong>. Essencial antes de entrar em Ninhos de Coruja ou árvores com Serpente.</li>
+          <li><strong>📡 Pulso de Sonar (1 Energia):</strong> revela um hexágono escuro no alcance <strong>sem disparar armadilhas</strong>. Essencial antes de entrar em Ninhos de Coruja ou árvores com Serpente. O <strong>Morcego-orelhudo</strong> revela <strong>2 hexágonos por pulso</strong> e <strong>você escolhe quais são</strong>: clique no 1º hex, depois no 2º (ou clique no 1º de novo para encerrar com 1).</li>
           <li><strong>🍒 Pegar / Coletar (0):</strong> pega um filhote livre ou coleta Alimento do hexágono atual.</li>
           <li><strong>🪺 Pousar Filhote (0):</strong> deixa um filhote carregado no hexágono atual.</li>
           <li><strong>🤝 Passar / Apoiar (0 ou 1):</strong> no mesmo hexágono de um aliado, transfere filhote, Energia (+1; +2 com Raposa-voadora) ou Alimento.</li>
@@ -1508,7 +1508,7 @@
           carryCapacity: 2,
           sonarRange: 2,
           sonarCost: 1,
-          abilityText: 'Pulso de Sonar alcança até 2 hexágonos e pode revelar 2 peças por pulso.'
+          abilityText: 'Pulso de Sonar alcança até 2 hexágonos e revela 2 peças por pulso — você escolhe os dois hexágonos.'
         },
         {
           id: 'raposa',
@@ -1676,6 +1676,7 @@
         round: 1,
         turnIndex: 0,
         actionMode: null, // 'fly' | 'sonar' | null
+        sonarFirstHexId: null, // Orelhudo: 1º hex escolhido no sonar de 2 passos
         fogActive: false,
         freeSonarNext: false,
         freeFlightNext: false,
@@ -2043,6 +2044,86 @@
           return;
         }
 
+        const isOrelhudo = bat.speciesId === 'orelhudo';
+
+        // ---- Morcego-orelhudo: pulso de 2 passos (jogador escolhe os 2 hexes) ----
+        if (isOrelhudo) {
+          // 2º passo: escolher o 2º hex (ou clicar no 1º de novo para encerrar com 1)
+          if (state.sonarFirstHexId !== null) {
+            if (targetHex.id === state.sonarFirstHexId) {
+              state.sonarFirstHexId = null;
+              state.actionMode = null;
+              addLog(`📡 ${bat.name} encerrou o Pulso de Sonar com 1 hexágono.`, 'info');
+              setActionHint('Pulso de Sonar encerrado (1 hexágono revelado).');
+              renderAll();
+              return;
+            }
+            const revealedNames = [];
+            if (!targetHex.revealed) {
+              targetHex.revealed = true;
+              revealedNames.push(TILE_CATALOG[targetHex.type].name);
+            }
+            targetHex.revealedBySonar = true;
+            state.sonarFirstHexId = null;
+            state.actionMode = null;
+            let alertNote = '';
+            if (state.serpent.hexId === targetHex.id) alertNote = ' 🐍 Serpente detectada sem ativar emboscada!';
+            if (state.owl.hexId === targetHex.id) alertNote = ' 🦉 Coruja detectada à distância!';
+            const summary = revealedNames.length > 0 ? revealedNames.join(' e ') : TILE_CATALOG[targetHex.type].name;
+            addLog(`📡 ${bat.name} revelou o 2º hex do pulso: ${summary}.${alertNote}`, 'info');
+            setActionHint(`Pulso de Sonar completo: 2 hexágonos revelados.${alertNote}`);
+            sfx.sonar();
+            renderAll();
+            spawnSonarRipple(targetHex);
+            return;
+          }
+
+          // 1º passo: escolher o 1º hex (custa a energia do pulso)
+          const cost = state.freeSonarNext ? 0 : 1;
+          if (bat.energy < cost) {
+            setActionHint('Energia insuficiente para emitir Pulso de Sonar.');
+            return;
+          }
+          bat.energy -= cost;
+          state.freeSonarNext = false;
+          state.stats.energySpent += cost;
+          state.stats.sonarPulses += 1;
+
+          const revealedNames = [];
+          if (!targetHex.revealed) {
+            targetHex.revealed = true;
+            revealedNames.push(TILE_CATALOG[targetHex.type].name);
+          }
+          targetHex.revealedBySonar = true;
+
+          // Eco Duplo (efeito de carta) aplicado ao 1º hex
+          if (state.doubleEchoNext) {
+            state.doubleEchoNext = false;
+            const extraNeighbors = getNeighbors(targetHex).filter((n) => !n.revealed);
+            for (let i = 0; i < 2 && i < extraNeighbors.length; i++) {
+              extraNeighbors[i].revealed = true;
+              extraNeighbors[i].revealedBySonar = true;
+              revealedNames.push(TILE_CATALOG[extraNeighbors[i].type].name);
+            }
+            addLog('📡 Eco Duplo ativado: 2 hexes extras revelados!', 'good');
+          }
+
+          let alertNote = '';
+          if (state.serpent.hexId === targetHex.id) alertNote = ' 🐍 Serpente detectada sem ativar emboscada!';
+          if (state.owl.hexId === targetHex.id) alertNote = ' 🦉 Coruja detectada à distância!';
+
+          state.sonarFirstHexId = targetHex.id;
+          // mantém actionMode = 'sonar' para permitir o 2º passo
+          const summary = revealedNames.length > 0 ? revealedNames.join(' e ') : TILE_CATALOG[targetHex.type].name;
+          addLog(`📡 ${bat.name} emitiu Pulso de Sonar: 1º hex revelado (${summary}).${alertNote}`, 'info');
+          setActionHint(`1º hex revelado. Clique no <strong>2º hexágono</strong> dentro do alcance, ou clique no 1º novamente para encerrar o pulso.${alertNote}`);
+          sfx.sonar();
+          renderAll();
+          spawnSonarRipple(targetHex);
+          return;
+        }
+
+        // ---- Demais morcegos: pulso único (comportamento original) ----
         const cost = state.freeSonarNext ? 0 : 1;
         if (bat.energy < cost) {
           setActionHint('Energia insuficiente para emitir Pulso de Sonar.');
@@ -2061,16 +2142,6 @@
           revealedNames.push(TILE_CATALOG[targetHex.type].name);
         }
         targetHex.revealedBySonar = true;
-
-        // Morcego-orelhudo revela também 1 vizinho escuro adjacente ao alvo
-        if (bat.speciesId === 'orelhudo') {
-          const extra = getNeighbors(targetHex).find((n) => !n.revealed);
-          if (extra) {
-            extra.revealed = true;
-            extra.revealedBySonar = true;
-            revealedNames.push(TILE_CATALOG[extra.type].name);
-          }
-        }
 
         // Eco Duplo: revela 2 hexes vizinhos escuros adicionais (total de 3)
         if (state.doubleEchoNext) {
@@ -2480,6 +2551,7 @@
       function handleEndTurn() {
         if (state.gameOver) return;
         state.actionMode = null;
+        state.sonarFirstHexId = null;
 
         // Avança para o próximo morcego
         state.turnIndex = (state.turnIndex + 1) % state.bats.length;
@@ -2995,6 +3067,7 @@
 
           const isFlyTarget = state.actionMode === 'fly' && dist === 1;
           const isSonarTarget = state.actionMode === 'sonar' && dist >= 1 && dist <= maxSonar;
+          const isSonarFirst = state.actionMode === 'sonar' && state.sonarFirstHexId === hex.id;
 
           const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           g.setAttribute('class', 'hex-group');
@@ -3006,17 +3079,31 @@
 
           if (hex.revealed) {
             poly.setAttribute('fill', info.fill);
-            poly.setAttribute('stroke', isFlyTarget ? '#38bdf8' : isSonarTarget ? '#22d3ee' : info.stroke);
-            poly.setAttribute('stroke-width', isFlyTarget || isSonarTarget ? '3.5' : '2');
+            poly.setAttribute('stroke', isSonarFirst ? '#fbbf24' : isFlyTarget ? '#38bdf8' : isSonarTarget ? '#22d3ee' : info.stroke);
+            poly.setAttribute('stroke-width', isSonarFirst || isFlyTarget || isSonarTarget ? '3.5' : '2');
           } else {
             poly.setAttribute('fill', '#0f172a');
-            poly.setAttribute('stroke', isSonarTarget ? '#22d3ee' : isFlyTarget ? '#38bdf8' : '#334155');
-            poly.setAttribute('stroke-width', isSonarTarget || isFlyTarget ? '3.2' : '1.6');
-            if (isSonarTarget) {
+            poly.setAttribute('stroke', isSonarFirst ? '#fbbf24' : isSonarTarget ? '#22d3ee' : isFlyTarget ? '#38bdf8' : '#334155');
+            poly.setAttribute('stroke-width', isSonarFirst || isSonarTarget || isFlyTarget ? '3.2' : '1.6');
+            if (isSonarTarget && !isSonarFirst) {
               poly.setAttribute('stroke-dasharray', '5,3');
             }
           }
           g.appendChild(poly);
+
+          // Selo "1º" no hex escolhido no pulso de 2 passos do Orelhudo
+          if (isSonarFirst) {
+            const badge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            badge.setAttribute('x', x);
+            badge.setAttribute('y', y - 24);
+            badge.setAttribute('text-anchor', 'middle');
+            badge.setAttribute('font-size', '11');
+            badge.setAttribute('font-weight', '800');
+            badge.setAttribute('fill', '#fbbf24');
+            badge.setAttribute('pointer-events', 'none');
+            badge.textContent = '1º';
+            g.appendChild(badge);
+          }
 
           // Ícone e título do hexágono
           const iconTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -3224,9 +3311,10 @@
         btnFly.classList.toggle('active-mode', state.actionMode === 'fly');
         btnSonar.classList.toggle('active-mode', state.actionMode === 'sonar');
 
+        const sonarHexes = bat.speciesId === 'orelhudo' ? '2 hexes (você escolhe)' : '1 hex';
         document.getElementById('btn-sonar-sub').textContent = state.freeSonarNext
-          ? '0 Energia (Eco Favorável!)'
-          : `1 Energia (alcance ${state.fogActive ? 1 : bat.sonarRange})`;
+          ? `0 Energia (Eco Favorável!) — ${sonarHexes}`
+          : `1 Energia (alcance ${state.fogActive ? 1 : bat.sonarRange}) — ${sonarHexes}`;
 
         document.getElementById('btn-fly-sub').textContent = state.freeFlightNext
           ? '0 Energia (Voo Livre!)'
@@ -3437,6 +3525,7 @@
           state.round = s.round;
           state.turnIndex = s.turnIndex;
           state.actionMode = null;
+          state.sonarFirstHexId = null;
           state.fogActive = s.fogActive;
           state.freeSonarNext = s.freeSonarNext;
           state.freeFlightNext = s.freeFlightNext || false;
@@ -3574,11 +3663,15 @@
 
         document.getElementById('btn-sonar').addEventListener('click', () => {
           state.actionMode = state.actionMode === 'sonar' ? null : 'sonar';
+          state.sonarFirstHexId = null;
           renderActiveBatPanel();
           renderBoard();
+          const isOrelhudo = state.bats[state.turnIndex] && state.bats[state.turnIndex].speciesId === 'orelhudo';
           setActionHint(
             state.actionMode === 'sonar'
-              ? 'Modo <strong>Pulso de Sonar</strong> ativo: clique em um hexágono escuro dentro do alcance.'
+              ? (isOrelhudo
+                  ? 'Modo <strong>Pulso de Sonar</strong> ativo: clique no <strong>1º hexágono</strong> dentro do alcance (até 2).'
+                  : 'Modo <strong>Pulso de Sonar</strong> ativo: clique em um hexágono escuro dentro do alcance.')
               : 'Modo de sonar cancelado.'
           );
         });
