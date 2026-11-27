@@ -7,15 +7,16 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
-### 📜 Crônicas da Noite em destaque (uma por vez)
-Todas as **Crônicas da Noite** (entradas do diário) agora aparecem **uma por vez, em tela cheia**, no mesmo estilo do aviso de cartas, sempre pedindo para clicar para avançar ou retornar ao jogo.
+### 📜 Crônicas da Noite em destaque (card único, ordem cronológica)
+Todas as **Crônicas da Noite** (entradas do diário) agora aparecem **em um único card em tela cheia**, no mesmo estilo do aviso de cartas, na **ordem em que aconteceram** (o que aconteceu primeiro fica mais acima).
 
 - **Gatilho:** após **cada ação** (jogada individual) e ao **encerrar o turno** (incluindo Descansar).
-- **Sequência:** a **carta comprada** (quando o turno termina) aparece como **1º slide**, seguida pelas **novas crônicas** geradas naquela jogada/turno — uma por vez.
-- **Somente novas:** apenas as entradas ainda não vistas entram na sequência; as já exibidas não se repetem.
-- **Sem carta no meio do turno:** nas ações 1 e 2 (que não encerram o turno e não compram carta), aparecem **apenas as crônicas novas**, sem o slide da carta.
-- **Navegação:** o rodapé alterna entre "Clique para a próxima" (há mais slides) e "Clique para retornar ao jogo" (último slide). Um clique no overlay avança/fecha.
-- **Estilo:** cada crônica usa a cor de destaque do seu tipo (info/boa/aviso/perigo) e exibe a rodada de origem.
+- **Card único:** a **carta comprada** (quando o turno termina) aparece como **cabeçalho** do card (badge, ícone, título e descrição), e as **novas crônicas** ficam em lista logo abaixo — tudo em um só card, sem slides.
+- **Ordem cronológica:** a lista mostra as crônicas da mais antiga (topo) para a mais recente (base), exatamente na ordem em que aconteceram.
+- **Somente novas:** apenas as entradas ainda não vistas entram no card; as já exibidas não se repetem.
+- **Sem carta no meio do turno:** nas ações 1 e 2 (que não encerram o turno e não compram carta), o card usa o cabeçalho genérico "Crônicas da Noite" e mostra apenas as crônicas novas.
+- **Navegação:** um clique no card fecha e retorna ao jogo ("Clique para retornar ao jogo").
+- **Estilo:** cada crônica usa a cor de destaque do seu tipo (info/boa/aviso/perigo); a lista rola internamente se ficar alta.
 - **Partida carregada:** ao carregar um save, as crônicas antigas são marcadas como vistas e não reaparecem.
 
 ### 🍼 Aviso de necessidade atendida + mudança de status do filhote
