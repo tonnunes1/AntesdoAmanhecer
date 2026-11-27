@@ -5,7 +5,16 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ---
 
-## [Não versionado] — 2026-11-28
+## [Não versionado] — 2026-11-27
+
+### 😴 Regra do Descanso
+- **Descansar agora encerra o turno obrigatoriamente.** Ao usar a ação 💤 Descansar (+2 Energia), o turno do morcego termina na hora e a vez passa ao próximo morcego (com a compra de carta da Noite no fim da rodada, como de costume).
+- **Rótulo do botão** atualizado para deixar a regra explícita: "💤 Descansar (+2 Energia, encerra o turno)".
+- **Modal "Como Jogar":** a descrição da ação de Descansar agora menciona que encerra o turno obrigatoriamente.
+
+---
+
+## v0.1.0 — 2026-11-28
 
 ### 🃏 Sistema de Dois Baralhos (16 → 24 cartas)
 Reestrutura o baralho da noite em **dois decks** para garantir que **O Amanhecer** nunca apareça cedo e que o aviso (**Primeiros Raios**) sempre venha antes dele — pensado para a futura versão física (cartas embaralhadas).

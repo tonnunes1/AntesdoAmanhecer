@@ -1265,7 +1265,7 @@
 
         <div class="bottom-actions">
           <button id="btn-rest" type="button" class="btn-rest">
-            💤 Descansar (+2 Energia)
+            💤 Descansar (+2 Energia, encerra o turno)
           </button>
           <button id="btn-end-turn" type="button" class="btn-end-turn">
             🌙 Encerrar Turno &amp; Comprar Carta da Noite
@@ -1381,7 +1381,7 @@
           <li><strong>🪺 Pousar Filhote (0):</strong> deixa um filhote carregado no hexágono atual.</li>
           <li><strong>🤝 Passar / Apoiar (0 ou 1):</strong> no mesmo hexágono de um aliado, transfere filhote, Energia (+1; +2 com Raposa-voadora) ou Alimento.</li>
           <li><strong>💗 Cuidar Filhote (1 Energia ou 1 Alimento):</strong> alimenta o Faminto, acalma o Medroso/Assustado ou conforta o Sonolento.</li>
-          <li><strong>😴 Descansar (0):</strong> recupera +2 Energia (até o máximo).</li>
+          <li><strong>😴 Descansar (0):</strong> recupera +2 Energia (até o máximo) e <strong>encerra o turno obrigatoriamente</strong>.</li>
           <li><strong>⏭️ Encerrar Turno:</strong> compra 1 carta do <strong>Baralho da Noite</strong> e passa a vez.</li>
         </ul>
       </div>
@@ -2469,8 +2469,9 @@
         const prev = bat.energy;
         bat.energy = Math.min(bat.maxEnergy, bat.energy + 2);
         addLog(`💤 ${bat.name} descansou (${prev} → ${bat.energy} Energia).`, 'good');
-        setActionHint(`${bat.name} recuperou fôlego.`);
-        renderAll();
+        // Regra: descansar encerra o turno obrigatoriamente
+        addLog(`⏭️ ${bat.name} encerra o turno após descansar.`, 'info');
+        handleEndTurn();
       }
 
       // =========================================================
