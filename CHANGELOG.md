@@ -7,6 +7,16 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
+### 🎯 Limite de 3 ações por turno individual
+Cada morcego agora pode realizar **no máximo 3 ações** por turno (qualquer combinação de Voar, Sonar, Pegar/Coletar, Pousar, Passar/Apoiar e Cuidar). Ao usar a 3ª ação, o **turno encerra automaticamente** e a vez passa ao próximo morcego.
+
+- **Contador na tela:** o painel do morcego ativo exibe "Ações: X/3" ao lado de Energia e Carga, atualizado a cada ação.
+- **Descansar não consome ação:** 💤 Descansar continua encerrando o turno, mas **não** conta como uma das 3 ações.
+- **Sonar do Morcego-orelhudo = 1 ação:** o pulso em 2 passos (escolher os 2 hexágonos) conta como **uma única ação** — o contador só avança quando o pulso é concluído (2º hex ou encerramento com 1).
+- **Encerramento automático:** ao atingir 3 ações, o log registra "X usou todas as 3 ações — turno encerrado." e o turno avança normalmente (com a compra de carta do deck ativo).
+- **Botão "Encerrar Turno"** continua disponível para encerrar antes de usar as 3 ações.
+- **Modal "Como Jogar"** e **save/load** atualizados (o contador é persistido e restaurado).
+
 ### 🃏 Compra de carta após cada jogada individual
 A carta do deck ativo agora é comprada **após CADA turno individual** (a jogada de cada morcego), em vez de no fim da rodada com intervalo.
 

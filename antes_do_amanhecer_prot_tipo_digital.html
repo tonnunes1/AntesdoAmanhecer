@@ -1227,6 +1227,9 @@
             <div style="font-size:0.75rem;color:var(--text-muted);">
               Energia: <strong id="active-bat-energy-text" style="color:#fff;">4/5</strong> • Carga: <strong id="active-bat-cargo-text" style="color:#fff;">0/2</strong>
             </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">
+              Ações: <strong id="active-bat-actions-text" style="color:#fff;">0/3</strong>
+            </div>
             <div class="energy-track" id="active-bat-pips"></div>
           </div>
         </div>
@@ -1373,7 +1376,7 @@
 
       <div class="help-section">
         <h3>🔄 Estrutura do Turno</h3>
-        <p>No seu turno, combine quantas ações quiser enquanto houver Energia e Carga:</p>
+        <p>No seu turno, você pode realizar <strong>máximo de 3 ações</strong> (de qualquer combinação), desde que tenha Energia e Carga. Ao usar a 3ª ação, o turno <strong>encerra automaticamente</strong>. <strong>Descansar</strong> não consome ação (já encerra o turno).</p>
         <ul>
           <li><strong>🪽 Voar (1+ Energia):</strong> move para 1 hexágono adjacente. Rios custam +1 (exceto Pescador).</li>
           <li><strong>📡 Pulso de Sonar (1 Energia):</strong> revela um hexágono escuro no alcance <strong>sem disparar armadilhas</strong>. Essencial antes de entrar em Ninhos de Coruja ou árvores com Serpente. O <strong>Morcego-orelhudo</strong> revela <strong>2 hexágonos por pulso</strong> e <strong>você escolhe quais são</strong>: clique no 1º hex, depois no 2º (ou clique no 1º de novo para encerrar com 1).</li>
@@ -1677,6 +1680,7 @@
         turnIndex: 0,
         actionMode: null, // 'fly' | 'sonar' | null
         sonarFirstHexId: null, // Orelhudo: 1º hex escolhido no sonar de 2 passos
+        actionsUsedThisTurn: 0, // Ações gastas no turno atual (máx. 3)
         fogActive: false,
         freeSonarNext: false,
         freeFlightNext: false,
@@ -1777,6 +1781,7 @@
       ];
 
       const HEX_SIZE = 44;
+      const MAX_ACTIONS_PER_TURN = 3; // Limite de ações por turno individual
 
       function axialToPixel(q, r) {
         const x = HEX_SIZE * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r) + 340;
@@ -1837,6 +1842,19 @@
         if (state.logs.length > 40) state.logs.pop();
       }
 
+      // Registra uma ação gasta no turno atual. Ao atingir o limite (3),
+      // o turno termina automaticamente. Descansar NÃO consome ação.
+      function useAction() {
+        state.actionsUsedThisTurn++;
+        if (state.actionsUsedThisTurn >= MAX_ACTIONS_PER_TURN) {
+          const bat = getActiveBat();
+          addLog(`${bat.name} usou todas as ${MAX_ACTIONS_PER_TURN} ações — turno encerrado.`, 'info');
+          handleEndTurn();
+        } else {
+          renderAll();
+        }
+      }
+
       // =========================================================
       // 4. INICIALIZAÇÃO DE PARTIDA
       // =========================================================
@@ -1844,6 +1862,7 @@
         state.round = 1;
         state.turnIndex = 0;
         state.actionMode = null;
+        state.actionsUsedThisTurn = 0;
         state.fogActive = false;
         state.freeSonarNext = false;
         state.freeFlightNext = false;
@@ -2054,6 +2073,7 @@
               addLog(`📡 ${bat.name} encerrou o Pulso de Sonar com 1 hexágono.`, 'info');
               setActionHint('Pulso de Sonar encerrado (1 hexágono revelado).');
               renderAll();
+              useAction();
               return;
             }
             const revealedNames = [];
@@ -2073,6 +2093,7 @@
             sfx.sonar();
             renderAll();
             spawnSonarRipple(targetHex);
+            useAction();
             return;
           }
 
@@ -2167,6 +2188,7 @@
         sfx.sonar();
         renderAll();
         spawnSonarRipple(targetHex);
+        useAction();
       }
 
       function spawnSonarRipple(hex) {
@@ -2294,6 +2316,7 @@
         renderAll();
         sfx.flap();
         setActionHint(`Voo concluído para ${tileInfo.name}.`);
+        useAction();
       }
 
       function applyPredatorImpactOnBabies(bat, hex, source) {
@@ -2339,6 +2362,7 @@
           setActionHint(`${freeBaby.name} agora está sendo escoltado por ${bat.name}.`);
           checkVictoryConditions();
           renderAll();
+          useAction();
           return;
         }
 
@@ -2382,6 +2406,7 @@
 
           checkVictoryConditions();
           renderAll();
+          useAction();
           return;
         }
 
@@ -2406,6 +2431,7 @@
         }
         checkVictoryConditions();
         renderAll();
+        useAction();
       }
 
       function handlePassOrSupport() {
@@ -2426,6 +2452,7 @@
               setActionHint(`${baby.name} agora está com ${ally.name}!`);
               checkVictoryConditions();
               renderAll();
+              useAction();
               return;
             }
           }
@@ -2439,6 +2466,7 @@
             addLog(`🤝 ${bat.name} transferiu +${actual} Energia para ${ally.name}.`, 'good');
             setActionHint(`${ally.name} recebeu +${actual} Energia!`);
             renderAll();
+            useAction();
             return;
           }
 
@@ -2449,6 +2477,7 @@
             addLog(`🍒 ${bat.name} passou 1 Alimento para ${ally.name}.`, 'good');
             setActionHint(`${ally.name} recebeu 1 Alimento!`);
             renderAll();
+            useAction();
             return;
           }
         }
@@ -2466,6 +2495,7 @@
             addLog(`🦇 ${bat.name} atraiu a Coruja para longe e removeu o ALERTA (-1 Energia).`, 'good');
             setActionHint('Coruja desviada para longe da colônia!');
             renderAll();
+            useAction();
             return;
           }
         }
@@ -2497,6 +2527,7 @@
           addLog(`💞 ${bat.name} acalmou ${targetBaby.name} (-1 Energia).`, 'good');
           setActionHint(`${targetBaby.name} está calmo novamente!`);
           renderAll();
+          useAction();
           return;
         }
 
@@ -2511,6 +2542,7 @@
           setActionHint(`${targetBaby.name} foi alimentado!`);
           checkVictoryConditions();
           renderAll();
+          useAction();
           return;
         }
 
@@ -2525,6 +2557,7 @@
           setActionHint(`Necessidade de ${targetBaby.name} atendida!`);
           checkVictoryConditions();
           renderAll();
+          useAction();
           return;
         }
 
@@ -2556,6 +2589,8 @@
         if (state.turnIndex === 0) {
           state.round += 1;
         }
+        // Reinicia o contador de ações para o próximo morcego
+        state.actionsUsedThisTurn = 0;
         // Limpa efeitos de névoa (Névoa/Lua Nova) ANTES de comprar a carta nova,
         // para que uma carta de névoa comprada agora valha no turno do próximo morcego.
         state.fogActive = false;
@@ -3289,6 +3324,7 @@
         document.getElementById('active-bat-exhausted').classList.toggle('hidden', bat.energy > 0);
         document.getElementById('active-bat-energy-text').textContent = `${bat.energy}/${bat.maxEnergy}`;
         document.getElementById('active-bat-cargo-text').textContent = `${getBatCargo(bat)}/${bat.carryCapacity}`;
+        document.getElementById('active-bat-actions-text').textContent = `${state.actionsUsedThisTurn}/${MAX_ACTIONS_PER_TURN}`;
 
         const pips = document.getElementById('active-bat-pips');
         pips.innerHTML = '';
@@ -3472,6 +3508,7 @@
           config: state.config,
           round: state.round,
           turnIndex: state.turnIndex,
+          actionsUsedThisTurn: state.actionsUsedThisTurn,
           fogActive: state.fogActive,
           freeSonarNext: state.freeSonarNext,
           freeFlightNext: state.freeFlightNext,
@@ -3515,6 +3552,7 @@
           state.config = s.config;
           state.round = s.round;
           state.turnIndex = s.turnIndex;
+          state.actionsUsedThisTurn = s.actionsUsedThisTurn || 0;
           state.actionMode = null;
           state.sonarFirstHexId = null;
           state.fogActive = s.fogActive;
