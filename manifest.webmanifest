@@ -1,0 +1,32 @@
+{
+  "name": "Antes do Amanhecer",
+  "short_name": "Amanhecer",
+  "description": "Jogo cooperativo de colônia de morcegos — sobreviva à noite antes do amanhecer.",
+  "lang": "pt-BR",
+  "start_url": "./antes_do_amanhecer_prot_tipo_digital.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

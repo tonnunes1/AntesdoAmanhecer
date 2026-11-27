@@ -7,6 +7,16 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
+### 📱 Versão PWA (instalável no Android)
+O jogo agora é uma **Progressive Web App (PWA)**: pode ser **instalado no navegador do celular** (Chrome/Android) e **jogado offline**, sem precisar de app store.
+
+- **`manifest.webmanifest`:** metadados do app (nome "Antes do Amanhecer", ícones 192/512, `display: standalone`, cores do tema `#090d16`).
+- **`sw.js` (Service Worker):** cache-first — baixa e armazena o HTML, manifest e ícones; após a primeira visita o jogo abre **sem internet**.
+- **Ícones:** `icon-192.png` e `icon-512.png` (morcego sobre o fundo escuro do jogo, com brilho âmbar).
+- **`<head>` do HTML:** `<link rel="manifest">`, `<meta name="theme-color">`, ícones e metadados iOS (`apple-touch-icon`, `apple-mobile-web-app-*`).
+- **Registro do SW:** script no fim do `<body>` registra `sw.js` apenas em contexto seguro (`https:` ou `localhost`).
+- **Como instalar no Android:** abra o jogo via **HTTPS** (ex.: GitHub Pages) → menu ⋮ → **"Instalar app"** / **"Adicionar à tela inicial"**. ⚠️ Não é possível instalar via `file://` (abrir o arquivo direto) — é preciso servir o site por HTTPS.
+
 ### 📜 Crônicas da Noite em destaque (card único, ordem cronológica)
 Todas as **Crônicas da Noite** (entradas do diário) agora aparecem **em um único card em tela cheia**, no mesmo estilo do aviso de cartas, na **ordem em que aconteceram** (o que aconteceu primeiro fica mais acima).
 
