@@ -1,0 +1,3656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antes do Amanhecer — Protótipo Digital</title>
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #182235;
+      --bg-card-hover: #212e47;
+      --border: #2a3954;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.18);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.18);
+      --lime: #84cc16;
+      --lime-soft: rgba(132, 204, 22, 0.18);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #131c31 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Header & HUD */
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .hud-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill .deck2 {
+      color: var(--text-dim);
+      font-size: 0.75rem;
+    }
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill strong {
+      color: #fff;
+    }
+
+    .pill-warn {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+    }
+
+    /* Setup Screen */
+    .setup-wrapper {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .setup-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #fef3c7;
+    }
+
+    .setup-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .setup-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .goal-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.08));
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .goal-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .goal-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .goal-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      line-height: 1.25;
+    }
+
+    .goal-item strong {
+      font-size: 1.2rem;
+      color: #fef3c7;
+    }
+
+    .goal-emoji {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .baby-bat-icon {
+      display: inline-block;
+      width: 1.5em;
+      height: 1.5em;
+      vertical-align: -0.35em;
+    }
+
+    .goal-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .control-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .control-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: flex;
+      gap: 6px;
+    }
+
+    .segmented button {
+      flex: 1;
+      padding: 8px;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .segmented button.active {
+      background: var(--amber-soft);
+      color: #fde68a;
+      border-color: var(--amber);
+    }
+
+    .species-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .species-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .species-card:hover {
+      border-color: #475569;
+      background: var(--bg-card-hover);
+    }
+
+    .species-card.selected {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .species-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .species-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .species-role {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      margin-bottom: 8px;
+    }
+
+    .species-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #090d16;
+      font-weight: 800;
+      padding: 13px 20px;
+      font-size: 0.98rem;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    /* Main Game Layout */
+    .game-layout {
+      max-width: 1400px;
+      margin: 16px auto;
+      padding: 0 16px 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Event Banner */
+    .event-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge-info { background: var(--cyan-soft); color: #67e8f9; border: 1px solid rgba(34,211,238,0.35); }
+    .badge-danger { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    .badge-good { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-warn { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(245,158,11,0.45); }
+
+    /* Board Container */
+    .board-box {
+      background: radial-gradient(circle at center, #162238 0%, #0b111e 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      position: relative;
+    }
+
+    .board-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    svg#hex-board {
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .hex-group {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .hex-group:hover polygon.hex-shape {
+      filter: brightness(1.18);
+    }
+
+    /* Action Bar */
+    .action-panel {
+      margin-top: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .active-bat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bat-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .energy-track {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .energy-pip {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+
+    .energy-pip.filled {
+      background: #22d3ee;
+      border-color: #67e8f9;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.45);
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-act {
+      padding: 10px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .btn-act small {
+      font-size: 0.69rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .btn-fly { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+    .btn-fly.active-mode { background: rgba(56, 189, 248, 0.34); border-color: #38bdf8; color: #fff; }
+
+    .btn-sonar { background: var(--cyan-soft); color: #67e8f9; border-color: rgba(34, 211, 238, 0.45); }
+    .btn-sonar.active-mode { background: rgba(34, 211, 238, 0.36); border-color: #22d3ee; color: #fff; }
+
+    .btn-collect { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.42); }
+    .btn-drop { background: var(--amber-soft); color: #fde68a; border-color: rgba(245, 158, 11, 0.42); }
+    .btn-pass { background: var(--purple-soft); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+    .btn-care { background: var(--rose-soft); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .bottom-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-rest {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-end-turn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      font-weight: 800;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+    }
+
+    .action-hint {
+      margin-top: 9px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed #334155;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    /* Right Column Panels */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .section-head span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .bat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .bat-card.is-turn {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+
+    .bat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .bat-card-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pred-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .status-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+
+    .status-item.alert-owl {
+      border-color: rgba(244, 63, 94, 0.65);
+      background: rgba(136, 19, 55, 0.28);
+    }
+
+    .status-item.alert-serpent {
+      border-color: rgba(132, 204, 22, 0.65);
+      background: rgba(63, 98, 20, 0.28);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .tag-espreita { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .tag-alerta { background: rgba(244, 63, 94, 0.26); color: #fda4af; }
+    .tag-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .tag-need { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    /* Tabs for Log / Rules / Playtest */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--cyan-soft);
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .log-box {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.79rem;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border-left: 3px solid #475569;
+    }
+
+    .log-entry.good { border-left-color: var(--emerald); }
+    .log-entry.danger { border-left-color: var(--rose); }
+    .log-entry.warn { border-left-color: var(--amber); }
+    .log-entry.info { border-left-color: var(--cyan); }
+
+    .rules-list {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rules-list li {
+      margin-left: 16px;
+    }
+
+    .tuning-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .tuning-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tuning-row input[type="number"] {
+      width: 64px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-card.wide {
+      max-width: 720px;
+      max-height: 86vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .help-section {
+      margin-bottom: 18px;
+    }
+
+    .help-section h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+      padding-bottom: 4px;
+    }
+
+    .help-section p,
+    .help-section li {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .help-section ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .help-section li {
+      margin-bottom: 4px;
+    }
+
+    .help-section strong {
+      color: var(--text);
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .help-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .help-card h4 {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .help-card p {
+      margin: 0;
+      font-size: 0.78rem;
+    }
+
+    .help-close {
+      margin-top: 16px;
+      width: 100%;
+    }
+
+    /* ===== Overlay de Carta da Noite (aviso em destaque) ===== */
+    .card-reveal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+      background: radial-gradient(ellipse at center, rgba(5, 8, 15, 0.55) 0%, rgba(5, 8, 15, 0.9) 100%);
+      backdrop-filter: blur(2px);
+    }
+
+    .card-reveal.open {
+      display: flex;
+      animation: cardRevealFade 0.25s ease-out;
+    }
+
+    @keyframes cardRevealFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .card-reveal-inner {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(160deg, #141b2e 0%, #0c1120 100%);
+      border: 2px solid var(--card-accent, #38bdf8);
+      border-radius: 18px;
+      padding: 26px 24px 22px;
+      text-align: center;
+      box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 40px var(--card-glow, rgba(56, 189, 248, 0.35));
+      animation: cardRevealPop 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes cardRevealPop {
+      0% { transform: translateY(30px) scale(0.85) rotate(-3deg); opacity: 0; }
+      100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+    }
+
+    .card-reveal-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--card-accent, #38bdf8);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .card-reveal-icon {
+      font-size: 58px;
+      line-height: 1;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    }
+
+    .card-reveal-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .card-reveal-desc {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .card-reveal-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .modal-icon {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #dawn-tint {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: linear-gradient(
+        to top,
+        rgba(251, 146, 60, 0.28) 0%,
+        rgba(253, 224, 71, 0.12) 45%,
+        rgba(253, 224, 71, 0) 100%
+      );
+      opacity: 0;
+      transition: opacity 1.6s ease;
+    }
+
+    #dawn-tint.active {
+      opacity: 1;
+    }
+
+    .sonar-ripple {
+      fill: none;
+      stroke: #67e8f9;
+      stroke-width: 2;
+      pointer-events: none;
+      animation: sonar-ripple 0.7s ease-out forwards;
+    }
+
+    @keyframes sonar-ripple {
+      0% {
+        r: 6;
+        opacity: 0.9;
+      }
+      100% {
+        r: 40;
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="dawn-tint"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🦇</div>
+        <div>
+          <h1>Antes do Amanhecer</h1>
+          <p>Protótipo Cooperativo • Tabuleiro &amp; Ecolocalização</p>
+        </div>
+      </div>
+
+      <div id="hud-bar" class="hud-pills hidden">
+        <div class="pill">
+          <span>🌙 Rodada:</span>
+          <strong id="hud-round">1</strong>
+        </div>
+        <div class="pill" title="Deck da Noite (16 cartas, 1 a cada 2 rodadas) e Deck do Amanhecer (8 cartas, 1 por rodada após Primeiros Raios)">
+          <span>🃏 Noite:</span>
+          <strong id="hud-deck">16</strong>
+          <span id="hud-deck2" class="deck2 hidden"> · Amanhecer: <strong id="hud-deck2-count">8</strong></span>
+        </div>
+        <div id="hud-dawn-pill" class="pill hidden pill-warn">
+          <span>🌅 Primeiros Raios Ativos!</span>
+        </div>
+        <div class="pill">
+          <span id="hud-babies-icon"></span> Filhotes:
+          <strong id="hud-babies">0/2 Acolhidos</strong>
+        </div>
+        <div class="pill">
+          <span>🍒 Alimento Colônia:</span>
+          <strong id="hud-food">0</strong>
+        </div>
+        <button id="btn-save-game" type="button" class="btn-ghost">💾 Salvar</button>
+        <button id="btn-load-game" type="button" class="btn-ghost">📂 Carregar</button>
+        <button id="btn-help" type="button" class="btn-ghost">❓ Como Jogar</button>
+        <button id="btn-back-setup" type="button" class="btn-ghost">↻ Nova Partida</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TELA INICIAL / CONFIGURAÇÃO -->
+  <main id="setup-screen" class="setup-wrapper">
+    <div class="panel">
+      <h2 class="setup-title">Preparar Expedição Noturna</h2>
+      <p class="setup-sub">
+        Escolha de 2 a 4 morcegos para explorar a floresta escura, cuidar dos filhotes e alcançar o <strong>Abrigo Seguro</strong> antes que <strong>O Amanhecer</strong> chegue.
+      </p>
+
+      <div class="goal-box" id="goal-box">
+        <div class="goal-title">🎯 Meta da Partida — o que precisa chegar ao Abrigo Seguro</div>
+        <div class="goal-items">
+          <div class="goal-item">
+            <span class="goal-emoji">🦇</span>
+            <span><strong id="goal-bats">2</strong> morcegos da colônia</span>
+          </div>
+          <div class="goal-item">
+            <span class="goal-emoji" id="goal-babies-icon"></span>
+            <span><strong id="goal-babies">2</strong> filhotes acolhidos</span>
+          </div>
+          <div class="goal-item">
+            <span class="goal-emoji">🍒</span>
+            <span><strong id="goal-food">1</strong> alimento(s) para os filhotes famintos</span>
+          </div>
+        </div>
+        <div class="goal-note" id="goal-note">
+          Cada filhote faminto precisa de 1 Alimento antes de ser acolhido. Os filhotes medrosos e sonolentos exigem Energia (acalmar/confortar), não alimento.
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="control-box">
+          <label>Número de Jogadores</label>
+          <div class="segmented" id="player-count-btns">
+            <button type="button" data-count="2" class="active">2 Morcegos</button>
+            <button type="button" data-count="3">3 Morcegos</button>
+            <button type="button" data-count="4">4 Morcegos</button>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label>Filhotes para Escoltar</label>
+          <div class="segmented" id="baby-count-btns">
+            <button type="button" data-babies="2" class="active">2 Filhotes</button>
+            <button type="button" data-babies="3">3 Filhotes</button>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <label>Baralho da Noite</label>
+          <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.4;">
+            2 decks (24 cartas). O Amanhecer fica no Deck do Amanhecer — o aviso (Primeiros Raios) sempre vem antes dele.
+          </div>
+        </div>
+      </div>
+
+      <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">
+        Espécies na Colônia (Clique para selecionar/alternar)
+      </label>
+      <div class="species-grid" id="species-selector"></div>
+
+      <button id="btn-start-game" type="button" class="btn-primary">
+        🌙 Iniciar Travessia da Noite
+      </button>
+      <button id="btn-continue-game" type="button" class="btn-ghost" style="margin-top:10px;">
+        📂 Continuar Partida Salva
+      </button>
+      <button id="btn-help-setup" type="button" class="btn-ghost" style="margin-top:10px;">
+        ❓ Como Jogar
+      </button>
+    </div>
+  </main>
+
+  <!-- TELA DE JOGO -->
+  <main id="game-screen" class="game-layout hidden">
+    <!-- Coluna Esquerda: Evento, Tabuleiro Hexagonal e Ações -->
+    <div>
+      <div class="event-banner" id="event-banner">
+        <div>
+          <span id="event-badge" class="badge badge-info">Início da Noite</span>
+          <div id="event-title" style="font-weight:800;font-size:0.95rem;">A colônia desperta na Caverna Inicial</div>
+          <div id="event-desc" style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">
+            Use o Pulso de Sonar para investigar hexágonos escuros antes de voar e evite emboscadas.
+          </div>
+        </div>
+      </div>
+
+      <div class="board-box">
+        <div class="board-topbar">
+          <span><strong>Mapa Hexagonal (16 peças)</strong> — Clique num hexágono para Voar ou usar Sonar</span>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="dot" style="background:#f43f5e"></span>Coruja</span>
+            <span class="legend-item"><span class="dot" style="background:#84cc16"></span>Serpente</span>
+            <span class="legend-item"><span class="dot" style="background:#fbbf24"></span>Filhote</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981"></span>Abrigo</span>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="hex-board" viewBox="0 0 680 500" aria-label="Tabuleiro Hexagonal de Antes do Amanhecer">
+            <g id="layer-hexes"></g>
+            <g id="layer-tokens"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Painel de Turno e Ações -->
+      <div class="action-panel">
+        <div class="active-bat-bar">
+          <div class="bat-identity">
+            <div id="active-bat-avatar" class="bat-avatar" style="background:#1e293b;">🦇</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong id="active-bat-name" style="font-size:0.98rem;">Morcego-orelhudo</strong>
+                <span id="active-bat-exhausted" class="tag tag-alerta hidden">EXAUSTO</span>
+              </div>
+              <div id="active-bat-ability" style="font-size:0.76rem;color:var(--text-muted);">Habilidade</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div style="font-size:0.75rem;color:var(--text-muted);">
+              Energia: <strong id="active-bat-energy-text" style="color:#fff;">4/5</strong> • Carga: <strong id="active-bat-cargo-text" style="color:#fff;">0/2</strong>
+            </div>
+            <div class="energy-track" id="active-bat-pips"></div>
+          </div>
+        </div>
+
+        <div class="actions-grid">
+          <button id="btn-fly" type="button" class="btn-act btn-fly">
+            <span>🪽 Voar</span>
+            <small id="btn-fly-sub">1+ Energia (clique no mapa)</small>
+          </button>
+
+          <button id="btn-sonar" type="button" class="btn-act btn-sonar">
+            <span id="btn-sonar-label">📡 Pulso de Sonar</span>
+            <small id="btn-sonar-sub">1 Energia (revela sem dano)</small>
+          </button>
+
+          <button id="btn-collect" type="button" class="btn-act btn-collect">
+            <span>🍒 Pegar / Coletar</span>
+            <small>Filhote ou Alimento local</small>
+          </button>
+
+          <button id="btn-drop" type="button" class="btn-act btn-drop">
+            <span>🪺 Pousar Filhote</span>
+            <small>Deixar no hexágono atual</small>
+          </button>
+
+          <button id="btn-pass" type="button" class="btn-act btn-pass">
+            <span>🔄 Passar / Apoiar</span>
+            <small>Revezar filhote ou energia</small>
+          </button>
+
+          <button id="btn-care" type="button" class="btn-act btn-care">
+            <span>🍼 Cuidar Filhote</span>
+            <small>Alimentar ou acalmar</small>
+          </button>
+        </div>
+
+        <div class="bottom-actions">
+          <button id="btn-rest" type="button" class="btn-rest">
+            💤 Descansar (+2 Energia)
+          </button>
+          <button id="btn-end-turn" type="button" class="btn-end-turn">
+            🌙 Encerrar Turno &amp; Comprar Carta da Noite
+          </button>
+        </div>
+
+        <div id="action-hint" class="action-hint">
+          Selecione <strong>Voar</strong> ou <strong>Pulso de Sonar</strong> e clique em um hexágono iluminado no mapa.
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna Direita: Colônia, Predadores & Filhotes, Histórico/Regras/Playtest -->
+    <div class="side-stack">
+      <div class="panel">
+        <div class="section-head">
+          <h2>Colônia em Voo</h2>
+          <span>Clique num morcego para inspecionar</span>
+        </div>
+        <div class="roster-grid" id="roster-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head">
+          <h2>Predadores &amp; Filhotes</h2>
+          <span>Espreita vs. Alerta</span>
+        </div>
+
+        <div class="pred-grid" id="predators-status"></div>
+        <div class="status-list" id="babies-status"></div>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="log">📜 Crônica da Noite</button>
+          <button type="button" class="tab-btn" data-tab="rules">📖 Regras Rápidas</button>
+          <button type="button" class="tab-btn" data-tab="tuning">⚙️ Playtest</button>
+        </div>
+
+        <div id="tab-log" class="log-box"></div>
+
+        <div id="tab-rules" class="rules-list hidden">
+          <p><strong>Objetivo:</strong> Levar todos os morcegos e todos os filhotes (com suas necessidades atendidas) ao <strong>Abrigo Seguro</strong> antes que <strong>O Amanhecer</strong> seja revelado.</p>
+          <ul>
+            <li><strong>Pulso de Sonar:</strong> Revela hexágonos escuros sem ativar perigos ou emboscadas.</li>
+            <li><strong>Filhote Faminto 🍒:</strong> Exige 1 Alimento via <em>Cuidar Filhote</em> antes de ser acolhido.</li>
+            <li><strong>Filhote Medroso 😨:</strong> Assusta-se com predadores em Alerta e precisa ser acalmado (1 Energia).</li>
+            <li><strong>Filhote Sonolento 😴:</strong> Passa silencioso pela Serpente, mas não pode ser carregado por morcego Exausto e precisa de conforto (1 Energia).</li>
+            <li><strong>Coruja-do-Mato 🦉:</strong> Patrulha áreas abertas e persegue a colônia; atraída com facilidade por Filhotes Famintos.</li>
+            <li><strong>Serpente das Árvores 🐍:</strong> Faz emboscada em Árvores Frutíferas; entra em Alerta se alguém entrar ou colher sem Sonar.</li>
+          </ul>
+        </div>
+
+        <div id="tab-tuning" class="tuning-grid hidden">
+          <div class="tuning-row">
+            <span>Energia Inicial dos Morcegos</span>
+            <input type="number" id="tune-start-energy" min="2" max="6" value="4" />
+          </div>
+          <div class="tuning-row">
+            <span>Energia Máxima</span>
+            <input type="number" id="tune-max-energy" min="3" max="8" value="5" />
+          </div>
+          <div class="tuning-row" style="align-items:flex-start;">
+            <span>Compra de Cartas</span>
+            <span style="font-size:0.72rem;color:var(--text-dim);text-align:right;">Deck da Noite: 1 a cada 2 rodadas<br>Deck do Amanhecer: 1 por rodada (após Primeiros Raios)</span>
+          </div>
+          <button id="btn-apply-tuning" type="button" class="btn-ghost" style="width:100%;">
+            Aplicar Ajustes na Partida Atual
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL DE VITÓRIA / DERROTA -->
+  <div id="result-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="modal-icon" class="modal-icon">🏆</div>
+      <h2 id="modal-title" class="modal-title">Vitória da Colônia!</h2>
+      <p id="modal-desc" class="modal-desc">Todos chegaram ao Abrigo Seguro antes do amanhecer.</p>
+      <div id="modal-stats" class="modal-stats hidden"></div>
+      <button id="btn-modal-restart" type="button" class="btn-primary">Jogar Novamente</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE INSTRUÇÕES -->
+  <div id="help-modal" class="modal-backdrop">
+    <div class="modal-card wide">
+      <h2 class="modal-title" style="text-align:center;">🦇 Como Jogar — Antes do Amanhecer</h2>
+      <p class="modal-desc" style="text-align:center;">
+        Jogo cooperativo de 2 a 4 jogadores. A colônia precisa atravessar a floresta escura e
+        levar todos os filhotes ao <strong>Abrigo Seguro</strong> antes que o sol nasça.
+      </p>
+
+      <div class="help-section">
+        <h3>🎯 Objetivo</h3>
+        <p>Vencem quando, <strong>antes do fim da noite</strong>:</p>
+        <ul>
+          <li>Todos os morcegos jogadores estão no <strong>Abrigo Seguro</strong>;</li>
+          <li>Todos os filhotes foram acolhidos no <strong>Abrigo Seguro</strong>;</li>
+          <li>Todas as necessidades dos filhotes foram atendidas (alimentados, acalmados ou confortados).</li>
+        </ul>
+        <p><strong>Derrota</strong> se a carta <strong>O Amanhecer</strong> for revelada antes disso, ou se todos os morcegos ficarem exaustos (0 Energia) sem recuperação.</p>
+      </div>
+
+      <div class="help-section">
+        <h3>🔄 Estrutura do Turno</h3>
+        <p>No seu turno, combine quantas ações quiser enquanto houver Energia e Carga:</p>
+        <ul>
+          <li><strong>🪽 Voar (1+ Energia):</strong> move para 1 hexágono adjacente. Rios custam +1 (exceto Pescador).</li>
+          <li><strong>📡 Pulso de Sonar (1 Energia):</strong> revela um hexágono escuro no alcance <strong>sem disparar armadilhas</strong>. Essencial antes de entrar em Ninhos de Coruja ou árvores com Serpente.</li>
+          <li><strong>🍒 Pegar / Coletar (0):</strong> pega um filhote livre ou coleta Alimento do hexágono atual.</li>
+          <li><strong>🪺 Pousar Filhote (0):</strong> deixa um filhote carregado no hexágono atual.</li>
+          <li><strong>🤝 Passar / Apoiar (0 ou 1):</strong> no mesmo hexágono de um aliado, transfere filhote, Energia (+1; +2 com Raposa-voadora) ou Alimento.</li>
+          <li><strong>💗 Cuidar Filhote (1 Energia ou 1 Alimento):</strong> alimenta o Faminto, acalma o Medroso/Assustado ou conforta o Sonolento.</li>
+          <li><strong>😴 Descansar (0):</strong> recupera +2 Energia (até o máximo).</li>
+          <li><strong>⏭️ Encerrar Turno:</strong> compra 1 carta do <strong>Baralho da Noite</strong> e passa a vez.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>🦇 Espécies</h3>
+        <div class="help-grid">
+          <div class="help-card">
+            <h4>🦇 Morcego-orelhudo</h4>
+            <p>Explorador. Carga 2, sonar alcance 2. O Pulso de Sonar revela o alvo <strong>e 1 hexágono adjacente</strong> ao alvo.</p>
+          </div>
+          <div class="help-card">
+            <h4>🦇 Raposa-voadora</h4>
+            <p>Suporte. Carga 3, sonar alcance 1. Transfere <strong>+2 Energia</strong> (em vez de 1) ao apoiar aliado no mesmo hexágono.</p>
+          </div>
+          <div class="help-card">
+            <h4>🦇 Morcego-pescador</h4>
+            <p>Navegador. Carga 2, sonar alcance 1. Atravessa <strong>Rios sem custo extra</strong> e coleta até 2 Alimentos em rios.</p>
+          </div>
+          <div class="help-card">
+            <h4>🦇 Morcego-vampiro</h4>
+            <p>Furtivo. Carga 2, sonar alcance 1. <strong>Não ativa</strong> Ninho de Coruja nem emboscada da Serpente; pode gastar 1 Energia para atrair a Coruja.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3><span id="help-babies-icon"></span> Filhotes e Necessidades</h3>
+        <ul>
+          <li><strong>Faminto:</strong> precisa de <strong>1 Alimento</strong>. Faz barulho — a Coruja prioriza quem o carrega.</li>
+          <li><strong>Medroso:</strong> precisa ser <strong>acalmado (1 Energia)</strong>. Se o carregador for atingido, fica Assustado e impede o voo até ser acalmado.</li>
+          <li><strong>Sonolento:</strong> precisa ser <strong>confortado (1 Energia)</strong>. Silencioso (não dispara a Serpente), mas <strong>não pode ser carregado por morcego exausto</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>🗺️ Terrenos</h3>
+        <ul>
+          <li><strong>Caverna Inicial:</strong> santuário de partida. +1 Energia no início do turno. Predadores não entram.</li>
+          <li><strong>Abrigo Seguro:</strong> santuário-destino (inicia oculto). Predadores não entram.</li>
+          <li><strong>Árvore Frutífera:</strong> começa com 2 Alimentos; coletar dá 1 Alimento e +1 Energia. Pode esconder a Serpente!</li>
+          <li><strong>Rio Noturno:</strong> +1 Energia para entrar (exceto Pescador). Começa com 1 Alimento.</li>
+          <li><strong>Clareira Tranquila:</strong> terreno aberto, bom para descansar e revezar filhotes.</li>
+          <li><strong>Ninho de Coruja:</strong> entrar sem revelar por Sonar coloca a Coruja em Alerta e causa -1 Energia.</li>
+          <li><strong>Tempestade / Espinhos:</strong> -1 Energia na primeira travessia e +1 para sair até ser atravessada.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>🦉 Predadores</h3>
+        <ul>
+          <li><strong>Coruja-do-Mato:</strong> patrulha hexágonos revelados (nunca santuários nem tempestades). A linha de mira no tabuleiro mostra seu próximo passo. Ataque: -1 Energia em Espreita, -2 em Alerta. Prioriza quem carrega Filhote Faminto.</li>
+          <li><strong>Serpente das Árvores:</strong> fixa em uma Árvore Frutífera. Se você entrar ou colher na árvore dela <strong>sem sonar prévio</strong>, entra em Alerta, causa -1 Energia e derruba 1 Alimento.</li>
+          <li><strong>Regra de Santuário:</strong> predadores nunca entram na Caverna Inicial nem no Abrigo Seguro, nem atacam quem está dentro deles.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>🃏 Dois Baralhos da Noite (24 cartas)</h3>
+        <p>O jogo usa <strong>dois decks</strong>. O <strong>Deck da Noite (16 cartas)</strong> é comprado <strong>1 carta a cada 2 rodadas</strong>. Quando <strong>Primeiros Raios</strong> é comprada, o <strong>Deck do Amanhecer (8 cartas)</strong> entra em jogo e passa a ser comprado <strong>1 carta por rodada</strong>. <strong>O Amanhecer</strong> fica estruturalmente no Deck do Amanhecer — ele nunca aparece cedo e o aviso (Primeiros Raios) sempre vem antes dele.</p>
+        <h4>Deck da Noite (16 cartas)</h4>
+        <ul>
+          <li><strong>Perigo:</strong> Voo da Coruja / Rasante Silencioso (Coruja em Alerta avança 1) • Emboscada na Copa / Sibilo entre Folhas (Serpente em Alerta ataca).</li>
+          <li><strong>Clima:</strong> Rajada de Vento Noturno (todos fora de santuário perdem 1 Energia) • Névoa Densa (sonar cai para alcance 1 nesta rodada) • Lua Nova (sonar cai para alcance 1 nesta rodada).</li>
+          <li><strong>Relógio:</strong> Primeiros Raios (alerta de amanhecer iminente — ativa o Deck do Amanhecer).</li>
+          <li><strong>Floresta:</strong> Lua Cheia Reveladora (revela 1 hexágono aleatório).</li>
+          <li><strong>Alívio / Cooperação:</strong> Nuvem de Mariposas (todos +1 Energia) • Brisa Morna (morcego com menos Energia +2) • Eco Favorável (próximo sonar custa 0) • Voo Livre (próximo voo custa 0).</li>
+          <li><strong>Trégua:</strong> Céu que Limpa (limpa todas as tempestades) • Coruja em Repouso (Coruja volta a Espreita) • Serpente em Retirada (Serpente volta a Espreita).</li>
+        </ul>
+        <h4>Deck do Amanhecer (8 cartas)</h4>
+        <ul>
+          <li><strong>Perigo:</strong> Tempestade Súbita (1 hexágono vira Tempestade) • Canto da Coruja (Coruja em Alerta avança 2) • O Amanhecer (fim da noite — derrota se a colônia não estiver no Abrigo).</li>
+          <li><strong>Clima:</strong> Vento Cortante (todos perdem 1 Energia).</li>
+          <li><strong>Predador:</strong> Serpente em Movimento (Serpente muda de árvore).</li>
+          <li><strong>Alívio / Floresta:</strong> Abrigo Provisório (todos +1 Energia) • Colheita Abundante (+1 alimento em uma árvore) • Eco Duplo (próximo sonar revela 3 hexágonos).</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>💡 Dicas</h3>
+        <ul>
+          <li>Sempre use <strong>Sonar</strong> antes de entrar em hexágonos suspeitos — é a única forma de evitar emboscadas.</li>
+          <li>Alimente o <strong>Filhote Faminto</strong> o quanto antes: ele atrai a Coruja.</li>
+          <li>Use <strong>Descansar</strong> nas Clareiras e na Caverna para recuperar Energia.</li>
+          <li>Reveze filhotes com <strong>Passar / Apoiar</strong> para não sobrecarregar um único morcego.</li>
+          <li>Observe a <strong>linha de mira da Coruja</strong> e saia da rota antes que ela chegue.</li>
+        </ul>
+      </div>
+
+      <button id="btn-help-close" type="button" class="btn-primary help-close">Entendi, vamos voar!</button>
+    </div>
+  </div>
+
+  <!-- OVERLAY DE CARTA DA NOITE (aviso em destaque) -->
+  <div id="card-reveal" class="card-reveal">
+    <div class="card-reveal-inner">
+      <span id="card-reveal-badge" class="card-reveal-badge">Baralho da Noite</span>
+      <div id="card-reveal-icon" class="card-reveal-icon">🌙</div>
+      <h2 id="card-reveal-title" class="card-reveal-title">Carta da Noite</h2>
+      <p id="card-reveal-desc" class="card-reveal-desc"></p>
+      <div class="card-reveal-hint">Clique para continuar</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Ícone de filhote de morcego com fralda (HUD, objetivo, ajuda, mapa e painel)
+      const BABY_BAT_SVG = '<svg viewBox="0 0 64 64" width="1em" height="1em" aria-label="Filhote de morcego com fralda" role="img"><path d="M14 26 Q8 12 2 10 Q10 16 12 24 Q16 18 22 18 L42 18 Q48 18 52 24 Q54 16 62 10 Q56 12 50 26 Q54 34 50 42 Q44 38 40 40 L24 40 Q20 38 14 42 Q10 34 14 26 Z" fill="#7c3aed"/><path d="M22 18 L26 8 L31 17 Z" fill="#7c3aed"/><path d="M42 18 L38 8 L33 17 Z" fill="#7c3aed"/><circle cx="27" cy="27" r="2.6" fill="#fff"/><circle cx="37" cy="27" r="2.6" fill="#fff"/><circle cx="27.8" cy="27.6" r="1.2" fill="#1e1b4b"/><circle cx="37.8" cy="27.6" r="1.2" fill="#1e1b4b"/><path d="M29 33 Q32 36 35 33" stroke="#1e1b4b" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 38 Q32 32 44 38 L42 50 Q32 56 22 50 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="26" cy="44" r="1.4" fill="#cbd5e1"/><circle cx="32" cy="46" r="1.4" fill="#cbd5e1"/><circle cx="38" cy="44" r="1.4" fill="#cbd5e1"/></svg>';
+      const BABY_BAT_DATA_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(BABY_BAT_SVG);
+      const SVGNS = 'http://www.w3.org/2000/svg';
+
+      // =========================================================
+      // 1. DEFINIÇÕES DE DADOS DO JOGO (ESPÉCIES, TILES, CARTAS)
+      // =========================================================
+      const SPECIES_DATA = [
+        {
+          id: 'orelhudo',
+          name: 'Morcego-orelhudo',
+          role: 'Explorador / Batedor',
+          emoji: '🦇',
+          color: '#0891b2',
+          carryCapacity: 2,
+          sonarRange: 2,
+          sonarCost: 1,
+          abilityText: 'Pulso de Sonar alcança até 2 hexágonos e pode revelar 2 peças por pulso.'
+        },
+        {
+          id: 'raposa',
+          name: 'Raposa-voadora',
+          role: 'Carregador / Suporte',
+          emoji: '🦇',
+          color: '#d97706',
+          carryCapacity: 3,
+          sonarRange: 1,
+          sonarCost: 1,
+          abilityText: 'Carga 3 (carrega mais filhotes/frutas) e transfere +2 Energia ao apoiar aliado.'
+        },
+        {
+          id: 'pescador',
+          name: 'Morcego-pescador',
+          role: 'Navegador Fluvial',
+          emoji: '🦇',
+          color: '#2563eb',
+          carryCapacity: 2,
+          sonarRange: 1,
+          sonarCost: 1,
+          abilityText: 'Atravessa Rios sem custo extra de Energia e coleta até 2 Alimentos na água.'
+        },
+        {
+          id: 'vampiro',
+          name: 'Morcego-vampiro',
+          role: 'Furtivo / Distrator',
+          emoji: '🦇',
+          color: '#be123c',
+          carryCapacity: 2,
+          sonarRange: 1,
+          sonarCost: 1,
+          abilityText: 'Não ativa alerta de Ninho/Serpente ao entrar e pode desviar a Coruja com Apoiar.'
+        }
+      ];
+
+      const TILE_CATALOG = {
+        start_cave: {
+          name: 'Caverna Inicial',
+          short: 'Caverna',
+          icon: '🕳️',
+          fill: '#1e293b',
+          stroke: '#64748b',
+          desc: 'Ponto seguro de partida. Recupera +1 Energia no início do turno.'
+        },
+        safe_shelter: {
+          name: 'Abrigo Seguro',
+          short: 'Abrigo',
+          icon: '🏔️',
+          fill: '#064e3b',
+          stroke: '#10b981',
+          desc: 'Destino final! Todos os morcegos e filhotes atendidos devem se reunir aqui.'
+        },
+        fruit_tree: {
+          name: 'Árvore Frutífera',
+          short: 'Fruteira',
+          icon: '🌳',
+          fill: '#14532d',
+          stroke: '#4ade80',
+          desc: 'Fornece Alimento e +1 Energia ao coletar. Cuidado: Serpentes gostam de emboscar aqui.'
+        },
+        river: {
+          name: 'Rio Noturno',
+          short: 'Rio',
+          icon: '🌊',
+          fill: '#1e3a8a',
+          stroke: '#60a5fa',
+          desc: 'Custa +1 Energia extra para entrar (exceto Morcego-pescador). Contém insetos aquáticos.'
+        },
+        clearing: {
+          name: 'Clareira Tranquila',
+          short: 'Clareira',
+          icon: '🌿',
+          fill: '#1f2937',
+          stroke: '#94a3b8',
+          desc: 'Terreno aberto sem obstáculos. Ideal para revezar filhotes e descansar.'
+        },
+        owl_nest: {
+          name: 'Ninho de Coruja',
+          short: 'Ninho',
+          icon: '🦉',
+          fill: '#4c0519',
+          stroke: '#fb7185',
+          desc: 'Perigo! Coloca a Coruja em ALERTA e causa -1 Energia se entrar sem Sonar.'
+        },
+        storm: {
+          name: 'Tempestade / Espinhos',
+          short: 'Espinhos',
+          icon: '⚡',
+          fill: '#3b0764',
+          stroke: '#c084fc',
+          desc: 'Obstáculo: causa -1 Energia ao entrar e exige +1 Energia para sair até ser atravessado.'
+        }
+      };
+
+      const BABY_ARCHETYPES = [
+        {
+          needType: 'faminto',
+          label: 'Faminto',
+          emoji: '🍒',
+          hint: 'Exige 1 Alimento via Cuidar Filhote; atrai a Coruja com mais facilidade.'
+        },
+        {
+          needType: 'medroso',
+          label: 'Medroso',
+          emoji: '😨',
+          hint: 'Assusta-se quando predador entra em Alerta; exige 1 Energia para acalmar.'
+        },
+        {
+          needType: 'sonolento',
+          label: 'Sonolento',
+          emoji: '😴',
+          hint: 'Passa silencioso pela Serpente, mas exige conforto (1 Energia) e não voa com Exaustos.'
+        }
+      ];
+
+      // Sistema de 2 decks (24 cartas no total).
+      // Deck 1 "Noite" (16): eventos da noite + Lua Nova + Primeiros Raios (aviso).
+      //   Comprado 1 carta a cada 2 rodadas.
+      // Deck 2 "Amanhecer" (8): eventos finais + O Amanhecer.
+      //   Ativado quando Primeiros Raios é comprada; comprado 1 carta a cada rodada.
+      // O Amanhecer fica estruturalmente no Deck 2, garantindo que nunca apareça
+      // cedo e que o aviso (Primeiros Raios) sempre venha antes dele.
+      const DECK_NOITE_TEMPLATE = [
+        { id: 'owl_1', type: 'danger', badge: 'Predador • Coruja', title: 'Voo da Coruja', effect: 'owl_hunt' },
+        { id: 'owl_2', type: 'danger', badge: 'Predador • Coruja', title: 'Rasante Silencioso', effect: 'owl_hunt' },
+        { id: 'serp_1', type: 'danger', badge: 'Predador • Serpente', title: 'Emboscada na Copa', effect: 'serpent_ambush' },
+        { id: 'serp_2', type: 'danger', badge: 'Predador • Serpente', title: 'Sibilo entre Folhas', effect: 'serpent_ambush' },
+        { id: 'wind_1', type: 'warn', badge: 'Clima', title: 'Rajada de Vento Noturno', effect: 'wind_gust' },
+        { id: 'fog_1', type: 'warn', badge: 'Clima', title: 'Névoa Densa', effect: 'dense_fog' },
+        { id: 'new_moon', type: 'warn', badge: 'Clima', title: 'Lua Nova', effect: 'new_moon' },
+        { id: 'moon_1', type: 'info', badge: 'Floresta', title: 'Lua Cheia Reveladora', effect: 'full_moon' },
+        { id: 'moths_1', type: 'good', badge: 'Alívio', title: 'Nuvem de Mariposas', effect: 'moths' },
+        { id: 'breeze_1', type: 'good', badge: 'Cooperação', title: 'Brisa Morna da Floresta', effect: 'warm_breeze' },
+        { id: 'echo_1', type: 'good', badge: 'Ecolocalização', title: 'Eco Favorável', effect: 'free_sonar' },
+        { id: 'free_flight', type: 'good', badge: 'Cooperação', title: 'Voo Livre', effect: 'free_flight' },
+        { id: 'storm_clear', type: 'good', badge: 'Clima', title: 'Céu que Limpa', effect: 'storm_clear' },
+        { id: 'owl_rest', type: 'good', badge: 'Predador • Coruja', title: 'Coruja em Repouso', effect: 'owl_rest' },
+        { id: 'serp_retreat', type: 'good', badge: 'Predador • Serpente', title: 'Serpente em Retirada', effect: 'serpent_retreat' },
+        { id: 'first_rays', type: 'warn', badge: 'Relógio do Sol', title: 'Primeiros Raios', effect: 'first_rays' }
+      ];
+
+      const DECK_AMANHECER_TEMPLATE = [
+        { id: 'wind_cut', type: 'warn', badge: 'Clima', title: 'Vento Cortante', effect: 'wind_cut' },
+        { id: 'sudden_storm', type: 'danger', badge: 'Clima', title: 'Tempestade Súbita', effect: 'sudden_storm' },
+        { id: 'owl_song', type: 'danger', badge: 'Predador • Coruja', title: 'Canto da Coruja', effect: 'owl_song' },
+        { id: 'serpent_move', type: 'info', badge: 'Predador • Serpente', title: 'Serpente em Movimento', effect: 'serpent_move' },
+        { id: 'temp_shelter', type: 'good', badge: 'Alívio', title: 'Abrigo Provisório', effect: 'temp_shelter' },
+        { id: 'abundant_harvest', type: 'good', badge: 'Floresta', title: 'Colheita Abundante', effect: 'abundant_harvest' },
+        { id: 'double_echo', type: 'good', badge: 'Ecolocalização', title: 'Eco Duplo', effect: 'double_echo' },
+        { id: 'dawn', type: 'danger', badge: 'Fim da Noite', title: 'O Amanhecer', effect: 'dawn' }
+      ];
+
+      // =========================================================
+      // 2. ESTADO GLOBAL DA PARTIDA
+      // =========================================================
+      const state = {
+        config: {
+          playerCount: 2,
+          babiesCount: 2,
+          selectedSpecies: ['orelhudo', 'raposa', 'pescador', 'vampiro'],
+          startEnergy: 4,
+          maxEnergy: 5
+        },
+        round: 1,
+        turnIndex: 0,
+        actionMode: null, // 'fly' | 'sonar' | null
+        fogActive: false,
+        freeSonarNext: false,
+        freeFlightNext: false,
+        doubleEchoNext: false, // Eco Duplo: próximo sonar revela 3 hexes
+        firstRaysSeen: false,
+        gameOver: false,
+        hexes: [],
+        bats: [],
+        babies: [],
+        owl: { hexId: null, alert: false },
+        serpent: { hexId: null, alert: false },
+        deckNoite: [],       // Deck 1 (16 cartas) — 1 carta a cada 2 rodadas
+        deckAmanhecer: [],   // Deck 2 (8 cartas) — 1 carta a cada rodada, após Primeiros Raios
+        activeDeck: 'noite', // 'noite' | 'amanhecer'
+        turnsSinceDraw: 0,   // rodadas desde a última compra do deck ativo
+        logs: [],
+        stats: {
+          energySpent: 0,
+          sonarPulses: 0,
+          flights: 0,
+          foodCollected: 0,
+          predatorsHit: 0,
+          startTime: null
+        }
+      };
+
+      // =========================================================
+      // 2b. EFEITOS SONOROS PROCEDURAIS (WebAudio)
+      // =========================================================
+      const sfx = {
+        ctx: null,
+        enabled: true,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            try {
+              this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+              this.enabled = false;
+              return null;
+            }
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return this.ctx;
+        },
+        tone(freq, dur, type, gain, when) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + (when || 0);
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(gain || 0.15, t0 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        },
+        sonar() {
+          this.tone(880, 0.25, 'sine', 0.12);
+          this.tone(1320, 0.3, 'sine', 0.08, 0.05);
+        },
+        flap() {
+          this.tone(220, 0.12, 'triangle', 0.1);
+          this.tone(180, 0.1, 'triangle', 0.08, 0.08);
+        },
+        collect() {
+          this.tone(520, 0.1, 'square', 0.08);
+          this.tone(780, 0.12, 'square', 0.08, 0.08);
+        },
+        owl() {
+          this.tone(300, 0.3, 'sawtooth', 0.1);
+          this.tone(240, 0.35, 'sawtooth', 0.09, 0.18);
+        },
+        danger() {
+          this.tone(160, 0.3, 'sawtooth', 0.12);
+          this.tone(120, 0.35, 'sawtooth', 0.1, 0.12);
+        },
+        good() {
+          this.tone(660, 0.12, 'sine', 0.1);
+          this.tone(880, 0.16, 'sine', 0.1, 0.1);
+        },
+        dawn() {
+          [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.4, 'sine', 0.09, i * 0.12));
+        }
+      };
+
+      // =========================================================
+      // 3. UTILITÁRIOS DE HEXÁGONO AXIAL (16 PEÇAS)
+      // =========================================================
+      const HEX_COORDS_16 = [
+        { q: -2, r: 0 }, { q: -2, r: 1 }, { q: -2, r: 2 },
+        { q: -1, r: -1 }, { q: -1, r: 0 }, { q: -1, r: 1 }, { q: -1, r: 2 },
+        { q: 0, r: -2 }, { q: 0, r: -1 }, { q: 0, r: 0 }, { q: 0, r: 1 }, { q: 0, r: 2 },
+        { q: 1, r: -2 }, { q: 1, r: -1 }, { q: 1, r: 0 },
+        { q: 2, r: -2 }
+      ];
+
+      const HEX_SIZE = 44;
+
+      function axialToPixel(q, r) {
+        const x = HEX_SIZE * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r) + 340;
+        const y = HEX_SIZE * ((3 / 2) * r) + 250;
+        return { x, y };
+      }
+
+      function hexPolygonPoints(cx, cy, size) {
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 180) * (60 * i - 30);
+          const px = cx + size * Math.cos(angle);
+          const py = cy + size * Math.sin(angle);
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+        }
+        return pts.join(' ');
+      }
+
+      function axialDistance(a, b) {
+        return (
+          Math.abs(a.q - b.q) +
+          Math.abs(a.q + a.r - b.q - b.r) +
+          Math.abs(a.r - b.r)
+        ) / 2;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getHexById(id) {
+        return state.hexes.find((h) => h.id === id);
+      }
+
+      function getNeighbors(hex) {
+        return state.hexes.filter((h) => axialDistance(h, hex) === 1);
+      }
+
+      function getActiveBat() {
+        return state.bats[state.turnIndex] || state.bats[0];
+      }
+
+      function getBatCargo(bat) {
+        return bat.carriedBabies.length + bat.carriedFood;
+      }
+
+      function addLog(text, kind) {
+        state.logs.unshift({
+          text,
+          kind: kind || 'info',
+          round: state.round
+        });
+        if (state.logs.length > 40) state.logs.pop();
+      }
+
+      // =========================================================
+      // 4. INICIALIZAÇÃO DE PARTIDA
+      // =========================================================
+      function initGame() {
+        state.round = 1;
+        state.turnIndex = 0;
+        state.actionMode = null;
+        state.fogActive = false;
+        state.freeSonarNext = false;
+        state.freeFlightNext = false;
+        state.firstRaysSeen = false;
+        state.gameOver = false;
+        state.logs = [];
+        state.stats = {
+          energySpent: 0,
+          sonarPulses: 0,
+          flights: 0,
+          foodCollected: 0,
+          predatorsHit: 0,
+          startTime: Date.now()
+        };
+
+        // Montar 16 hexágonos
+        const startCoord = { q: -2, r: 1 };
+        const otherCoords = HEX_COORDS_16.filter(
+          (c) => !(c.q === startCoord.q && c.r === startCoord.r)
+        );
+
+        // Separar coordenadas distantes para o Abrigo Seguro
+        const farCoords = otherCoords.filter((c) => axialDistance(c, startCoord) >= 3);
+        const shelterCoord = farCoords[Math.floor(Math.random() * farCoords.length)] || otherCoords[otherCoords.length - 1];
+
+        const remainingCoords = shuffle(
+          otherCoords.filter((c) => !(c.q === shelterCoord.q && c.r === shelterCoord.r))
+        );
+
+        const middleTypes = shuffle([
+          'fruit_tree', 'fruit_tree', 'fruit_tree', 'fruit_tree',
+          'river', 'river',
+          'clearing', 'clearing', 'clearing', 'clearing',
+          'owl_nest', 'owl_nest',
+          'storm', 'storm'
+        ]);
+
+        state.hexes = [];
+        state.hexes.push({
+          id: 'hex-0',
+          q: startCoord.q,
+          r: startCoord.r,
+          type: 'start_cave',
+          revealed: true,
+          foodTokens: 0,
+          stormCleared: false,
+          stormHit: false
+        });
+
+        state.hexes.push({
+          id: 'hex-shelter',
+          q: shelterCoord.q,
+          r: shelterCoord.r,
+          type: 'safe_shelter',
+          revealed: false,
+          foodTokens: 0,
+          stormCleared: false,
+          stormHit: false
+        });
+
+        remainingCoords.forEach((coord, idx) => {
+          const t = middleTypes[idx] || 'clearing';
+          state.hexes.push({
+            id: `hex-${idx + 1}`,
+            q: coord.q,
+            r: coord.r,
+            type: t,
+            revealed: false,
+            foodTokens: t === 'fruit_tree' ? 2 : t === 'river' ? 1 : 0,
+            stormCleared: false,
+            stormHit: false
+          });
+        });
+
+        // Criar morcegos jogadores
+        const chosenIds = state.config.selectedSpecies.slice(0, state.config.playerCount);
+        state.bats = chosenIds.map((spId, idx) => {
+          const sp = SPECIES_DATA.find((s) => s.id === spId) || SPECIES_DATA[idx];
+          return {
+            id: `bat-${idx + 1}`,
+            speciesId: sp.id,
+            name: sp.name,
+            role: sp.role,
+            emoji: sp.emoji,
+            color: sp.color,
+            hexId: 'hex-0',
+            energy: state.config.startEnergy,
+            maxEnergy: state.config.maxEnergy,
+            carryCapacity: sp.carryCapacity,
+            sonarRange: sp.sonarRange,
+            carriedBabies: [],
+            carriedFood: 0
+          };
+        });
+
+        // Criar filhotes com necessidades próprias
+        state.babies = Array.from({ length: state.config.babiesCount }, (_, idx) => {
+          const arch = BABY_ARCHETYPES[idx % BABY_ARCHETYPES.length];
+          return {
+            id: `baby-${idx + 1}`,
+            name: `Filhote ${idx + 1}`,
+            needType: arch.needType,
+            needLabel: arch.label,
+            needEmoji: arch.emoji,
+            needFulfilled: false,
+            startled: false,
+            hexId: 'hex-0',
+            carriedByBatId: null,
+            inShelter: false
+          };
+        });
+
+        // Posicionar Coruja (longe da caverna inicial) e Serpente (em uma Árvore Frutífera)
+        const owlPool = state.hexes.filter(
+          (h) => h.id !== 'hex-0' && axialDistance(h, state.hexes[0]) >= 3
+        );
+        const owlStart = owlPool[Math.floor(Math.random() * owlPool.length)] || state.hexes[1];
+        state.owl = { hexId: owlStart.id, alert: false };
+
+        const fruitHexes = state.hexes.filter((h) => h.type === 'fruit_tree');
+        const serpStart = fruitHexes[Math.floor(Math.random() * fruitHexes.length)] || state.hexes[2];
+        state.serpent = { hexId: serpStart.id, alert: false };
+
+        // Preparar os dois decks da noite (24 cartas no total)
+        // Deck 1 "Noite" (16): 1 carta a cada 2 turnos
+        // Deck 2 "Amanhecer" (8): 1 carta a cada turno, ativado por Primeiros Raios
+        state.deckNoite = shuffle(DECK_NOITE_TEMPLATE.map((c) => ({ ...c })));
+        state.deckAmanhecer = shuffle(DECK_AMANHECER_TEMPLATE.map((c) => ({ ...c })));
+        state.activeDeck = 'noite';
+        state.turnsSinceDraw = 0;
+
+        setEventBanner(
+          'info',
+          'Início da Noite',
+          'A colônia desperta na Caverna Inicial',
+          'Pegue os filhotes, use o Pulso de Sonar para mapear a floresta com segurança e chegue ao Abrigo Seguro.'
+        );
+        addLog('🌙 A noite começou! A colônia se prepara na Caverna Inicial.', 'info');
+
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        document.getElementById('hud-bar').classList.remove('hidden');
+        document.getElementById('result-modal').classList.remove('open');
+        document.getElementById('dawn-tint').classList.remove('active');
+
+        renderAll();
+      }
+
+      // =========================================================
+      // 5. MECÂNICAS DE VOO, SONAR, CUIDADOS E PREDADORES
+      // =========================================================
+      function getFlyCost(bat, fromHex, toHex) {
+        if (axialDistance(fromHex, toHex) !== 1) return null;
+        let cost = 1;
+        // Tempestade/Espinhos: +1 para sair até ser atravessada (GDD §5)
+        if (fromHex.type === 'storm' && !fromHex.stormCleared) cost += 1;
+        if (toHex.type === 'river' && bat.speciesId !== 'pescador') cost += 1;
+        return cost;
+      }
+
+      function handleHexClick(hexId) {
+        if (state.gameOver) return;
+        const bat = getActiveBat();
+        const fromHex = getHexById(bat.hexId);
+        const targetHex = getHexById(hexId);
+        if (!targetHex) return;
+
+        if (state.actionMode === 'sonar') {
+          performSonar(bat, fromHex, targetHex);
+          return;
+        }
+
+        if (state.actionMode === 'fly') {
+          performFly(bat, fromHex, targetHex);
+          return;
+        }
+
+        // Atalho intuitivo: se clicar em vizinho escuro, sugere Sonar; se vizinho revelado, tenta Voar
+        const dist = axialDistance(fromHex, targetHex);
+        if (dist === 1) {
+          if (!targetHex.revealed) {
+            setActionHint('Hexágono escuro! Use Pulso de Sonar para investigar sem risco ou clique em Voar para arriscar.');
+          } else {
+            performFly(bat, fromHex, targetHex);
+          }
+        } else {
+          setActionHint(`${TILE_CATALOG[targetHex.type].name}${targetHex.revealed ? '' : ' (Escuro)'} — distância ${dist} hexágonos.`);
+        }
+      }
+
+      function performSonar(bat, fromHex, targetHex) {
+        const maxRange = state.fogActive ? 1 : bat.sonarRange;
+        const dist = axialDistance(fromHex, targetHex);
+
+        if (dist < 1 || dist > maxRange) {
+          setActionHint(`Fora do alcance do Sonar (máx. ${maxRange} hexágono${maxRange > 1 ? 's' : ''}).`);
+          return;
+        }
+
+        const cost = state.freeSonarNext ? 0 : 1;
+        if (bat.energy < cost) {
+          setActionHint('Energia insuficiente para emitir Pulso de Sonar.');
+          return;
+        }
+
+        bat.energy -= cost;
+        state.freeSonarNext = false;
+        state.actionMode = null;
+        state.stats.energySpent += cost;
+        state.stats.sonarPulses += 1;
+
+        const revealedNames = [];
+        if (!targetHex.revealed) {
+          targetHex.revealed = true;
+          revealedNames.push(TILE_CATALOG[targetHex.type].name);
+        }
+        targetHex.revealedBySonar = true;
+
+        // Morcego-orelhudo revela também 1 vizinho escuro adjacente ao alvo
+        if (bat.speciesId === 'orelhudo') {
+          const extra = getNeighbors(targetHex).find((n) => !n.revealed);
+          if (extra) {
+            extra.revealed = true;
+            extra.revealedBySonar = true;
+            revealedNames.push(TILE_CATALOG[extra.type].name);
+          }
+        }
+
+        // Eco Duplo: revela 2 hexes vizinhos escuros adicionais (total de 3)
+        if (state.doubleEchoNext) {
+          state.doubleEchoNext = false;
+          const extraNeighbors = getNeighbors(targetHex).filter((n) => !n.revealed);
+          for (let i = 0; i < 2 && i < extraNeighbors.length; i++) {
+            extraNeighbors[i].revealed = true;
+            extraNeighbors[i].revealedBySonar = true;
+            revealedNames.push(TILE_CATALOG[extraNeighbors[i].type].name);
+          }
+          addLog('📡 Eco Duplo ativado: 2 hexes extras revelados!', 'good');
+        }
+
+        let alertNote = '';
+        if (state.serpent.hexId === targetHex.id) {
+          alertNote = ' 🐍 Serpente detectada sem ativar emboscada!';
+        }
+        if (state.owl.hexId === targetHex.id) {
+          alertNote = ' 🦉 Coruja detectada à distância!';
+        }
+
+        const summary = revealedNames.length > 0 ? revealedNames.join(' e ') : TILE_CATALOG[targetHex.type].name;
+        addLog(`📡 ${bat.name} emitiu Pulso de Sonar: revelou ${summary}.${alertNote}`, 'info');
+        setActionHint(`Sonar revelou: ${summary}.${alertNote}`);
+        sfx.sonar();
+        renderAll();
+        spawnSonarRipple(targetHex);
+      }
+
+      function spawnSonarRipple(hex) {
+        const tokenLayer = document.getElementById('layer-tokens');
+        if (!tokenLayer) return;
+        const { x, y } = axialToPixel(hex.q, hex.r);
+        const ripple = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ripple.setAttribute('cx', x);
+        ripple.setAttribute('cy', y);
+        ripple.setAttribute('r', '6');
+        ripple.setAttribute('class', 'sonar-ripple');
+        tokenLayer.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 750);
+      }
+
+      function performFly(bat, fromHex, targetHex) {
+        if (bat.energy <= 0 && !state.freeFlightNext) {
+          setActionHint(`${bat.name} está Exausto! Use Descansar ou receba Energia de um aliado.`);
+          return;
+        }
+
+        // Verifica se carrega filhote assustado
+        const carriedBabyObjs = bat.carriedBabies.map((id) => state.babies.find((b) => b.id === id)).filter(Boolean);
+        if (carriedBabyObjs.some((b) => b.startled)) {
+          setActionHint('Um filhote no seu colo está Assustado! Use "Cuidar Filhote" para acalmá-lo antes de voar.');
+          return;
+        }
+
+        const baseCost = getFlyCost(bat, fromHex, targetHex);
+        if (baseCost === null) {
+          setActionHint('Só é possível voar para hexágonos adjacentes (distância 1).');
+          return;
+        }
+
+        const cost = state.freeFlightNext ? 0 : baseCost;
+        if (bat.energy < cost) {
+          setActionHint(`Precisa de ${cost} Energia para voar até lá (você tem ${bat.energy}).`);
+          return;
+        }
+
+        bat.energy -= cost;
+        bat.hexId = targetHex.id;
+        state.actionMode = null;
+        if (state.freeFlightNext) state.freeFlightNext = false;
+        state.stats.energySpent += cost;
+        state.stats.flights += 1;
+
+        // Atualiza posição dos filhotes carregados
+        carriedBabyObjs.forEach((b) => {
+          b.hexId = targetHex.id;
+        });
+
+        const wasHidden = !targetHex.revealed;
+        targetHex.revealed = true;
+        const tileInfo = TILE_CATALOG[targetHex.type];
+        addLog(`🪽 ${bat.name} voou para ${tileInfo.name} (${cost === 0 ? 'Voo Livre, 0 Energia' : `-${cost} Energia`}).`, 'info');
+
+        // Efeitos de terreno ao entrar
+        if (targetHex.type === 'owl_nest') {
+          if (bat.speciesId === 'vampiro') {
+            addLog(`🦇 Furtividade de ${bat.name} evitou o alerta do Ninho de Coruja!`, 'good');
+          } else if (wasHidden) {
+            // GDD §5: só alerta se entrou SEM revelar via Sonar previamente
+            state.owl.alert = true;
+            bat.energy = Math.max(0, bat.energy - 1);
+            addLog(`🦉 Ninho de Coruja! A Coruja entrou em ALERTA e ${bat.name} perdeu 1 Energia.`, 'danger');
+            state.stats.predatorsHit += 1;
+            applyPredatorImpactOnBabies(bat, targetHex, 'owl');
+            moveOwlStep(1);
+          } else {
+            addLog(`🦉 ${bat.name} entrou no Ninho de Coruja já revelado pelo Sonar — sem alerta.`, 'info');
+          }
+        } else if (targetHex.type === 'storm' && !targetHex.stormHit) {
+          // GDD §5: -1 na PRIMEIRA travessia (uma única vez). O hex só é
+          // "atravessado" (stormCleared) quando um morcego SAI dele — até lá,
+          // sair custa +1 (ver getFlyCost).
+          targetHex.stormHit = true;
+          bat.energy = Math.max(0, bat.energy - 1);
+          addLog(`⚡ Tempestade/Espinhos! ${bat.name} sofreu -1 Energia ao abrir caminho.`, 'warn');
+          applyPredatorImpactOnBabies(bat, targetHex, 'hazard');
+        }
+
+        // GDD §5: ao sair de uma Tempestade ainda não atravessada, ela fica atravessada.
+        if (fromHex.type === 'storm' && !fromHex.stormCleared) {
+          fromHex.stormCleared = true;
+          addLog(`⚡ ${bat.name} atravessou a Tempestade/Espinhos — o caminho agora está livre.`, 'info');
+        }
+
+        // Encontro direto com Coruja
+        if (state.owl.hexId === targetHex.id && bat.speciesId !== 'vampiro') {
+          const dmg = state.owl.alert ? 2 : 1;
+          state.owl.alert = true;
+          bat.energy = Math.max(0, bat.energy - dmg);
+          state.stats.predatorsHit += 1;
+          addLog(`🦉 Encontro com a Coruja-do-Mato! ${bat.name} perdeu ${dmg} Energia (Coruja em ALERTA).`, 'danger');
+          sfx.owl();
+          applyPredatorImpactOnBabies(bat, targetHex, 'owl');
+        }
+
+        // Encontro direto com Serpente das Árvores
+        if (state.serpent.hexId === targetHex.id) {
+          const onlySleepyBaby =
+            carriedBabyObjs.length > 0 && carriedBabyObjs.every((b) => b.needType === 'sonolento');
+          if (bat.speciesId === 'vampiro' || onlySleepyBaby) {
+            addLog(`🐍 Passagem silenciosa! A Serpente das Árvores não percebeu ${bat.name}.`, 'good');
+          } else if (wasHidden || state.serpent.alert) {
+            state.serpent.alert = true;
+            bat.energy = Math.max(0, bat.energy - 1);
+            state.stats.predatorsHit += 1;
+            if (bat.carriedFood > 0) {
+              bat.carriedFood -= 1;
+              targetHex.foodTokens += 1;
+              addLog(`🐍 Emboscada da Serpente! ${bat.name} perdeu 1 Energia e derrubou 1 Alimento.`, 'danger');
+            } else {
+              addLog(`🐍 Emboscada da Serpente! ${bat.name} perdeu 1 Energia e a Serpente entrou em ALERTA.`, 'danger');
+            }
+            applyPredatorImpactOnBabies(bat, targetHex, 'serpent');
+          } else {
+            state.serpent.alert = true;
+            addLog(`🐍 ${bat.name} aproximou-se da Serpente já revelada — ela entrou em ALERTA!`, 'warn');
+          }
+        }
+
+        checkVictoryConditions();
+        renderAll();
+        sfx.flap();
+        setActionHint(`Voo concluído para ${tileInfo.name}.`);
+      }
+
+      function applyPredatorImpactOnBabies(bat, hex, source) {
+        if (bat.carriedBabies.length === 0) return;
+        const lastId = bat.carriedBabies[bat.carriedBabies.length - 1];
+        const baby = state.babies.find((b) => b.id === lastId);
+        if (!baby) return;
+
+        if (baby.needType === 'medroso' && !baby.needFulfilled) {
+          baby.startled = true;
+          addLog(`😨 ${baby.name} (Medroso) ficou Assustado! Use "Cuidar Filhote" para acalmá-lo.`, 'warn');
+        } else if (source === 'owl' && state.owl.alert) {
+          // Pouso seguro no hexágono atual para ser resgatado
+          bat.carriedBabies.pop();
+          baby.carriedByBatId = null;
+          baby.hexId = hex.id;
+          addLog(`🪺 ${bat.name} abrigou ${baby.name} no hexágono atual durante o ataque!`, 'warn');
+        }
+      }
+
+      function handleCollect() {
+        if (state.gameOver) return;
+        state.actionMode = null;
+        const bat = getActiveBat();
+        const hex = getHexById(bat.hexId);
+
+        // 1. Pegar filhote livre no hexágono
+        const freeBaby = state.babies.find(
+          (b) => b.hexId === hex.id && !b.carriedByBatId && !b.inShelter
+        );
+        if (freeBaby) {
+          if (freeBaby.needType === 'sonolento' && !freeBaby.needFulfilled && bat.energy <= 0) {
+            setActionHint(`${freeBaby.name} (Sonolento) não pode ser carregado por morcego Exausto!`);
+            return;
+          }
+          if (getBatCargo(bat) >= bat.carryCapacity) {
+            setActionHint(`Carga cheia (${getBatCargo(bat)}/${bat.carryCapacity}). Pouse ou passe algo antes.`);
+            return;
+          }
+          freeBaby.carriedByBatId = bat.id;
+          bat.carriedBabies.push(freeBaby.id);
+          addLog(`🍼 ${bat.name} pegou ${freeBaby.name} (${freeBaby.needLabel}) no colo.`, 'good');
+          setActionHint(`${freeBaby.name} agora está sendo escoltado por ${bat.name}.`);
+          checkVictoryConditions();
+          renderAll();
+          return;
+        }
+
+        // 2. Coletar alimento em Árvore Frutífera ou Rio
+        if (hex.foodTokens > 0) {
+          if (getBatCargo(bat) >= bat.carryCapacity) {
+            setActionHint(`Carga cheia (${getBatCargo(bat)}/${bat.carryCapacity}).`);
+            return;
+          }
+          const space = bat.carryCapacity - getBatCargo(bat);
+          const qty = bat.speciesId === 'pescador' && hex.type === 'river' ? Math.min(2, hex.foodTokens, space) : 1;
+          hex.foodTokens -= qty;
+          bat.carriedFood += qty;
+          state.stats.foodCollected += qty;
+
+          if (hex.type === 'fruit_tree') {
+            bat.energy = Math.min(bat.maxEnergy, bat.energy + 1);
+            addLog(`🍒 ${bat.name} colheu ${qty} Alimento(s) e ganhou +1 Energia.`, 'good');
+          } else {
+            addLog(`🌊 ${bat.name} coletou ${qty} Alimento(s) no Rio.`, 'good');
+          }
+          sfx.collect();
+
+          // GDD §6.2: colher na árvore da Serpente sem Sonar prévio = emboscada
+          if (state.serpent.hexId === hex.id && bat.speciesId !== 'vampiro' && !hex.revealedBySonar) {
+            state.serpent.alert = true;
+            bat.energy = Math.max(0, bat.energy - 1);
+            state.stats.predatorsHit += 1;
+            if (bat.carriedFood > 0) {
+              bat.carriedFood -= 1;
+              hex.foodTokens += 1;
+              addLog(`🐍 Emboscada da Serpente! ${bat.name} perdeu 1 Energia e derrubou 1 Alimento.`, 'danger');
+            } else {
+              addLog(`🐍 Emboscada da Serpente! ${bat.name} perdeu 1 Energia e a Serpente entrou em ALERTA.`, 'danger');
+            }
+            applyPredatorImpactOnBabies(bat, hex, 'serpent');
+          } else if (state.serpent.hexId === hex.id && bat.speciesId !== 'vampiro') {
+            state.serpent.alert = true;
+            addLog(`🐍 A Serpente das Árvores notou a coleta e entrou em ALERTA!`, 'warn');
+          }
+
+          checkVictoryConditions();
+          renderAll();
+          return;
+        }
+
+        setActionHint('Não há Filhote no chão nem Alimento disponível neste hexágono.');
+      }
+
+      function handleDropBaby() {
+        if (state.gameOver) return;
+        state.actionMode = null;
+        const bat = getActiveBat();
+        if (bat.carriedBabies.length === 0) {
+          setActionHint('Este morcego não está carregando nenhum Filhote.');
+          return;
+        }
+        const babyId = bat.carriedBabies.pop();
+        const baby = state.babies.find((b) => b.id === babyId);
+        if (baby) {
+          baby.carriedByBatId = null;
+          baby.hexId = bat.hexId;
+          addLog(`🪺 ${bat.name} pousou ${baby.name} em ${TILE_CATALOG[getHexById(bat.hexId).type].name}.`, 'info');
+          setActionHint(`${baby.name} foi pousado no hexágono atual.`);
+        }
+        checkVictoryConditions();
+        renderAll();
+      }
+
+      function handlePassOrSupport() {
+        if (state.gameOver) return;
+        state.actionMode = null;
+        const bat = getActiveBat();
+        const ally = state.bats.find((other) => other.id !== bat.id && other.hexId === bat.hexId);
+
+        if (ally) {
+          // Passar filhote no ar se possível
+          if (bat.carriedBabies.length > 0 && getBatCargo(ally) < ally.carryCapacity) {
+            const babyId = bat.carriedBabies.pop();
+            const baby = state.babies.find((b) => b.id === babyId);
+            if (baby) {
+              baby.carriedByBatId = ally.id;
+              ally.carriedBabies.push(baby.id);
+              addLog(`🔄 Revezamento! ${bat.name} passou ${baby.name} para ${ally.name}.`, 'good');
+              setActionHint(`${baby.name} agora está com ${ally.name}!`);
+              checkVictoryConditions();
+              renderAll();
+              return;
+            }
+          }
+
+          // Transferir energia
+          const amount = bat.speciesId === 'raposa' ? 2 : 1;
+          if (bat.energy > 1 && ally.energy < ally.maxEnergy) {
+            const actual = Math.min(amount, bat.energy - 1, ally.maxEnergy - ally.energy);
+            bat.energy -= actual;
+            ally.energy += actual;
+            addLog(`🤝 ${bat.name} transferiu +${actual} Energia para ${ally.name}.`, 'good');
+            setActionHint(`${ally.name} recebeu +${actual} Energia!`);
+            renderAll();
+            return;
+          }
+
+          // Passar alimento
+          if (bat.carriedFood > 0 && getBatCargo(ally) < ally.carryCapacity) {
+            bat.carriedFood -= 1;
+            ally.carriedFood += 1;
+            addLog(`🍒 ${bat.name} passou 1 Alimento para ${ally.name}.`, 'good');
+            setActionHint(`${ally.name} recebeu 1 Alimento!`);
+            renderAll();
+            return;
+          }
+        }
+
+        // Habilidade especial do Morcego-vampiro: distrair Coruja à distância
+        if (bat.speciesId === 'vampiro' && bat.energy >= 1) {
+          const owlHex = getHexById(state.owl.hexId);
+          const options = getNeighbors(owlHex).sort(
+            (a, b) => axialDistance(b, getHexById(bat.hexId)) - axialDistance(a, getHexById(bat.hexId))
+          );
+          if (options.length > 0) {
+            bat.energy -= 1;
+            state.owl.hexId = options[0].id;
+            state.owl.alert = false;
+            addLog(`🦇 ${bat.name} atraiu a Coruja para longe e removeu o ALERTA (-1 Energia).`, 'good');
+            setActionHint('Coruja desviada para longe da colônia!');
+            renderAll();
+            return;
+          }
+        }
+
+        setActionHint('Aproxime-se de outro morcego no mesmo hexágono para passar filhotes, energia ou alimento.');
+      }
+
+      function handleCareBaby() {
+        if (state.gameOver) return;
+        state.actionMode = null;
+        const bat = getActiveBat();
+
+        const targetBaby = state.babies.find(
+          (b) => !b.inShelter && (b.carriedByBatId === bat.id || b.hexId === bat.hexId)
+        );
+
+        if (!targetBaby) {
+          setActionHint('Nenhum Filhote no seu hexágono ou colo para cuidar.');
+          return;
+        }
+
+        if (targetBaby.startled) {
+          if (bat.energy < 1) {
+            setActionHint('Precisa de 1 Energia para acalmar um Filhote Assustado.');
+            return;
+          }
+          bat.energy -= 1;
+          targetBaby.startled = false;
+          addLog(`💞 ${bat.name} acalmou ${targetBaby.name} (-1 Energia).`, 'good');
+          setActionHint(`${targetBaby.name} está calmo novamente!`);
+          renderAll();
+          return;
+        }
+
+        if (targetBaby.needType === 'faminto' && !targetBaby.needFulfilled) {
+          if (bat.carriedFood <= 0) {
+            setActionHint(`${targetBaby.name} (Faminto) precisa de 1 Alimento na sua carga.`);
+            return;
+          }
+          bat.carriedFood -= 1;
+          targetBaby.needFulfilled = true;
+          addLog(`🍒 ${bat.name} alimentou ${targetBaby.name}! Necessidade atendida.`, 'good');
+          setActionHint(`${targetBaby.name} foi alimentado!`);
+          checkVictoryConditions();
+          renderAll();
+          return;
+        }
+
+        if (!targetBaby.needFulfilled) {
+          if (bat.energy < 1) {
+            setActionHint('Precisa de 1 Energia para confortar o Filhote.');
+            return;
+          }
+          bat.energy -= 1;
+          targetBaby.needFulfilled = true;
+          addLog(`✨ ${bat.name} confortou ${targetBaby.name} (${targetBaby.needLabel})! Necessidade atendida.`, 'good');
+          setActionHint(`Necessidade de ${targetBaby.name} atendida!`);
+          checkVictoryConditions();
+          renderAll();
+          return;
+        }
+
+        setActionHint(`${targetBaby.name} já está com sua necessidade atendida!`);
+      }
+
+      function handleRest() {
+        if (state.gameOver) return;
+        state.actionMode = null;
+        const bat = getActiveBat();
+        const prev = bat.energy;
+        bat.energy = Math.min(bat.maxEnergy, bat.energy + 2);
+        addLog(`💤 ${bat.name} descansou (${prev} → ${bat.energy} Energia).`, 'good');
+        setActionHint(`${bat.name} recuperou fôlego.`);
+        renderAll();
+      }
+
+      // =========================================================
+      // 6. BARALHO DA NOITE & MOVIMENTO DOS PREDADORES
+      // =========================================================
+      function handleEndTurn() {
+        if (state.gameOver) return;
+        state.actionMode = null;
+
+        // Avança para o próximo morcego
+        state.turnIndex = (state.turnIndex + 1) % state.bats.length;
+        if (state.turnIndex === 0) {
+          state.round += 1;
+          // Limpa efeitos de rodada anterior (Névoa/Lua Nova) ANTES de comprar a carta nova,
+          // para que uma carta de névoa comprada agora valha na rodada seguinte.
+          state.fogActive = false;
+          // Fim de rodada: incrementa o contador de compra de cartas
+          state.turnsSinceDraw += 1;
+          const drawThreshold = state.activeDeck === 'noite' ? 2 : 1;
+          if (state.turnsSinceDraw >= drawThreshold) {
+            state.turnsSinceDraw = 0;
+            drawNightCard();
+            if (state.gameOver) {
+              renderAll();
+              return;
+            }
+            showCardReveal();
+          }
+        }
+
+        const nextBat = getActiveBat();
+        const nextHex = getHexById(nextBat.hexId);
+        if (nextHex && nextHex.type === 'start_cave' && nextBat.energy < nextBat.maxEnergy) {
+          nextBat.energy += 1;
+          addLog(`🕳️ ${nextBat.name} recuperou +1 Energia na Caverna Inicial.`, 'good');
+        }
+
+        checkVictoryConditions();
+        renderAll();
+        setActionHint(`Turno de ${nextBat.name}. Escolha sua ação!`);
+      }
+
+      function getActiveDeck() {
+        return state.activeDeck === 'amanhecer' ? state.deckAmanhecer : state.deckNoite;
+      }
+
+      function drawNightCard() {
+        const deck = getActiveDeck();
+        if (deck.length === 0) {
+          triggerDefeat('O baralho da Noite chegou ao fim e o sol nasceu sobre a floresta.');
+          return;
+        }
+
+        const card = deck.shift();
+
+        if (card.effect === 'dawn') {
+          setEventBanner('danger', card.badge, card.title, 'Os primeiros raios de sol iluminam a copa das árvores. A noite acabou!');
+          addLog('🌅 O AMANHECER chegou antes que a colônia estivesse no Abrigo Seguro!', 'danger');
+          sfx.dawn();
+          triggerDefeat('O Amanhecer chegou antes que todos os morcegos e filhotes estivessem acolhidos no Abrigo Seguro.');
+          return;
+        }
+
+        if (state.firstRaysSeen && card.type === 'danger') {
+          // Tensão extra após Primeiros Raios
+          addLog('⚠️ Sob os Primeiros Raios, os predadores agem com urgência!', 'warn');
+        }
+
+        switch (card.effect) {
+          case 'owl_hunt': {
+            state.owl.alert = true;
+            moveOwlStep(1);
+            setEventBanner('danger', card.badge, card.title, 'A Coruja-do-Mato entrou em ALERTA e voou 1 hexágono na direção da colônia.');
+            addLog(`🌙 Carta "${card.title}": Coruja em ALERTA avançou 1 hexágono.`, 'danger');
+            break;
+          }
+          case 'serpent_ambush': {
+            state.serpent.alert = true;
+            const sHex = getHexById(state.serpent.hexId);
+            const victim = state.bats.find((b) => b.hexId === sHex.id && b.speciesId !== 'vampiro');
+            if (victim) {
+              victim.energy = Math.max(0, victim.energy - 1);
+              state.stats.predatorsHit += 1;
+              applyPredatorImpactOnBabies(victim, sHex, 'serpent');
+              setEventBanner('danger', card.badge, card.title, `A Serpente atacou ${victim.name} (-1 Energia)!`);
+              addLog(`🌙 Carta "${card.title}": Serpente atacou ${victim.name}.`, 'danger');
+            } else {
+              // Move para outra Árvore Frutífera revelada ou próxima
+              const trees = state.hexes.filter((h) => h.type === 'fruit_tree' && h.id !== sHex.id);
+              if (trees.length > 0) {
+                state.serpent.hexId = trees[Math.floor(Math.random() * trees.length)].id;
+              }
+              setEventBanner('warn', card.badge, card.title, 'A Serpente das Árvores entrou em ALERTA e mudou de árvore.');
+              addLog(`🌙 Carta "${card.title}": Serpente em ALERTA mudou de posição.`, 'warn');
+            }
+            break;
+          }
+          case 'wind_gust': {
+            let affected = 0;
+            state.bats.forEach((b) => {
+              const h = getHexById(b.hexId);
+              if (h.type !== 'start_cave' && h.type !== 'safe_shelter') {
+                b.energy = Math.max(0, b.energy - 1);
+                affected++;
+              }
+            });
+            setEventBanner('warn', card.badge, card.title, `Vento forte! ${affected} morcego(s) fora de cavernas perderam 1 Energia.`);
+            addLog(`🌙 Carta "${card.title}": Vento reduziu Energia de quem estava em área aberta.`, 'warn');
+            break;
+          }
+          case 'dense_fog': {
+            state.fogActive = true;
+            setEventBanner('warn', card.badge, card.title, 'A neblina abafa o som: alcance do Pulso de Sonar reduzido para 1 nesta rodada.');
+            addLog(`🌙 Carta "${card.title}": Alcance do Sonar limitado a 1 hexágono.`, 'warn');
+            break;
+          }
+          case 'full_moon': {
+            const darkHex = state.hexes.find((h) => !h.revealed);
+            if (darkHex) {
+              darkHex.revealed = true;
+              setEventBanner('info', card.badge, card.title, `A luz da lua revelou ${TILE_CATALOG[darkHex.type].name}!`);
+              addLog(`🌙 Carta "${card.title}": Revelou ${TILE_CATALOG[darkHex.type].name}.`, 'info');
+            } else {
+              setEventBanner('info', card.badge, card.title, 'Toda a floresta já está iluminada pela lua cheia!');
+            }
+            break;
+          }
+          case 'moths': {
+            state.bats.forEach((b) => {
+              b.energy = Math.min(b.maxEnergy, b.energy + 1);
+            });
+            setEventBanner('good', card.badge, card.title, 'Uma nuvem de mariposas atravessa a floresta! Todos ganham +1 Energia.');
+            addLog(`🌙 Carta "${card.title}": Toda a colônia recuperou +1 Energia!`, 'good');
+            break;
+          }
+          case 'warm_breeze': {
+            const lowest = [...state.bats].sort((a, b) => a.energy - b.energy)[0];
+            if (lowest) {
+              lowest.energy = Math.min(lowest.maxEnergy, lowest.energy + 2);
+              setEventBanner('good', card.badge, card.title, `Corrente térmica! ${lowest.name} recuperou +2 Energia.`);
+              addLog(`🌙 Carta "${card.title}": ${lowest.name} ganhou +2 Energia.`, 'good');
+            }
+            break;
+          }
+          case 'free_sonar': {
+            state.freeSonarNext = true;
+            setEventBanner('good', card.badge, card.title, 'Acústica perfeita na floresta! O próximo Pulso de Sonar custa 0 Energia.');
+            addLog(`🌙 Carta "${card.title}": Próximo Sonar gratuito!`, 'good');
+            break;
+          }
+          case 'free_flight': {
+            state.freeFlightNext = true;
+            setEventBanner('good', card.badge, card.title, 'Corrente de ar favorável! O próximo voo de qualquer morcego custa 0 Energia.');
+            addLog(`🌙 Carta "${card.title}": Próximo voo gratuito!`, 'good');
+            break;
+          }
+          case 'storm_clear': {
+            const storms = state.hexes.filter((h) => h.type === 'storm');
+            storms.forEach((h) => { h.stormCleared = true; h.stormHit = false; });
+            setEventBanner('good', card.badge, card.title, 'As nuvens se dissipam! Todas as Tempestades/Espinhos ficam atravessadas (sem custo extra para sair).');
+            addLog(`🌙 Carta "${card.title}": ${storms.length} Tempestade(s) limpa(s) — sair delas não custa mais energia.`, 'good');
+            break;
+          }
+          case 'owl_rest': {
+            state.owl.alert = false;
+            setEventBanner('good', card.badge, card.title, 'A Coruja-do-Mato pousa para descansar e perde o ALERTA.');
+            addLog(`🌙 Carta "${card.title}": Coruja em repouso — alerta desfeito.`, 'good');
+            break;
+          }
+          case 'serpent_retreat': {
+            state.serpent.alert = false;
+            setEventBanner('good', card.badge, card.title, 'A Serpente das Árvores se recolhe entre as folhas e volta a espreitar.');
+            addLog(`🌙 Carta "${card.title}": Serpente em retirada — alerta desfeito.`, 'good');
+            break;
+          }
+          case 'first_rays': {
+            state.firstRaysSeen = true;
+            state.activeDeck = 'amanhecer';
+            state.turnsSinceDraw = 0;
+            document.getElementById('hud-dawn-pill').classList.remove('hidden');
+            document.getElementById('dawn-tint').classList.add('active');
+            setEventBanner('warn', card.badge, card.title, 'O horizonte começa a clarear! O Amanhecer está muito próximo. A partir de agora, uma carta nova é comprada a cada rodada!');
+            addLog(`🌅 Carta "${card.title}": Aviso final! O Deck do Amanhecer (8 cartas) entra em jogo — 1 carta por rodada.`, 'warn');
+            break;
+          }
+          case 'new_moon': {
+            state.fogActive = true;
+            setEventBanner('warn', card.badge, card.title, 'A lua nova escurece a floresta: alcance do Pulso de Sonar reduzido para 1 nesta rodada.');
+            addLog(`🌙 Carta "${card.title}": Lua Nova — Sonar limitado a 1 hexágono nesta rodada.`, 'warn');
+            break;
+          }
+          case 'wind_cut': {
+            let affected = 0;
+            state.bats.forEach((b) => {
+              b.energy = Math.max(0, b.energy - 1);
+              affected++;
+            });
+            setEventBanner('warn', card.badge, card.title, `Vento cortante! Todos os ${affected} morcegos perderam 1 Energia.`);
+            addLog(`🌙 Carta "${card.title}": Todos os morcegos perderam 1 Energia.`, 'warn');
+            break;
+          }
+          case 'sudden_storm': {
+            const batHexes = new Set(state.bats.map((b) => b.hexId));
+            const candidates = state.hexes.filter((h) =>
+              h.type !== 'storm' && h.type !== 'start_cave' && h.type !== 'safe_shelter' &&
+              h.id !== state.owl.hexId && h.id !== state.serpent.hexId && !batHexes.has(h.id)
+            );
+            if (candidates.length > 0) {
+              const target = candidates[Math.floor(Math.random() * candidates.length)];
+              const oldName = TILE_CATALOG[target.type].name;
+              target.type = 'storm';
+              target.stormCleared = false;
+              target.stormHit = false;
+              target.foodTokens = 0;
+              setEventBanner('danger', card.badge, card.title, `Uma tempestade súbita atingiu ${oldName}! O hexágono agora é uma Tempestade.`);
+              addLog(`🌙 Carta "${card.title}": Um hexágono aleatório virou Tempestade.`, 'danger');
+            } else {
+              setEventBanner('info', card.badge, card.title, 'A tempestade passou longe da colônia!');
+            }
+            break;
+          }
+          case 'owl_song': {
+            state.owl.alert = true;
+            moveOwlStep(2);
+            setEventBanner('danger', card.badge, card.title, 'O canto da Coruja ecoa pela floresta! Ela entrou em ALERTA e avançou 2 hexágonos.');
+            addLog(`🌙 Carta "${card.title}": Coruja em ALERTA avançou 2 hexágonos.`, 'danger');
+            break;
+          }
+          case 'serpent_move': {
+            const trees = state.hexes.filter((h) => h.type === 'fruit_tree' && h.id !== state.serpent.hexId);
+            if (trees.length > 0) {
+              state.serpent.hexId = trees[Math.floor(Math.random() * trees.length)].id;
+              setEventBanner('info', card.badge, card.title, 'A Serpente das Árvores se moveu para outra árvore frutífera!');
+              addLog(`🌙 Carta "${card.title}": Serpente mudou de árvore.`, 'info');
+            } else {
+              setEventBanner('info', card.badge, card.title, 'A Serpente continua espreitando na mesma árvore.');
+            }
+            break;
+          }
+          case 'temp_shelter': {
+            state.bats.forEach((b) => {
+              b.energy = Math.min(b.maxEnergy, b.energy + 1);
+            });
+            setEventBanner('good', card.badge, card.title, 'Um abrigo provisório se forma! Todos os morcegos ganham +1 Energia.');
+            addLog(`🌙 Carta "${card.title}": Toda a colônia recuperou +1 Energia.`, 'good');
+            break;
+          }
+          case 'abundant_harvest': {
+            const trees = state.hexes.filter((h) => h.type === 'fruit_tree');
+            if (trees.length > 0) {
+              const tree = trees[Math.floor(Math.random() * trees.length)];
+              tree.foodTokens += 1;
+              setEventBanner('good', card.badge, card.title, `Colheita abundante! Uma árvore frutífera ganhou +1 alimento.`);
+              addLog(`🌙 Carta "${card.title}": +1 alimento em uma árvore frutífera.`, 'good');
+            } else {
+              setEventBanner('info', card.badge, card.title, 'Não há árvores frutíferas para colher.');
+            }
+            break;
+          }
+          case 'double_echo': {
+            state.doubleEchoNext = true;
+            setEventBanner('good', card.badge, card.title, 'Eco duplo! O próximo Pulso de Sonar revela 3 hexágonos em vez de 1.');
+            addLog(`🌙 Carta "${card.title}": Próximo Sonar revela 3 hexágonos!`, 'good');
+            break;
+          }
+        }
+      }
+
+      function isSanctuary(hex) {
+        return hex.type === 'start_cave' || hex.type === 'safe_shelter';
+      }
+
+      // Alvo prioritário da Coruja (GDD §6.1):
+      // 1) morcego carregando Filhote Faminto não alimentado (fora de Santuário)
+      // 2) senão, o morcego mais próximo fora de Santuário
+      function getOwlTargetBat() {
+        const inSanctuary = (b) => isSanctuary(getHexById(b.hexId));
+        const famintoCarrier = state.bats.find((b) =>
+          !inSanctuary(b) &&
+          b.carriedBabies.some((id) => {
+            const baby = state.babies.find((x) => x.id === id);
+            return baby && baby.needType === 'faminto' && !baby.needFulfilled;
+          })
+        );
+        if (famintoCarrier) return famintoCarrier;
+
+        const owlHex = getHexById(state.owl.hexId);
+        const candidates = state.bats.filter((b) => !inSanctuary(b));
+        if (candidates.length === 0) return null;
+        return candidates.sort(
+          (a, b) => axialDistance(owlHex, getHexById(a.hexId)) - axialDistance(owlHex, getHexById(b.hexId))
+        )[0];
+      }
+
+      // Próximo passo da Coruja em direção ao alvo (exclui Santuários e Tempestades).
+      // Retorna o hexágono de destino ou null se não houver movimento possível.
+      function getOwlNextStep() {
+        const owlHex = getHexById(state.owl.hexId);
+        if (!owlHex) return null;
+        const targetBat = getOwlTargetBat();
+        if (!targetBat) return null;
+        const targetHex = getHexById(targetBat.hexId);
+
+        // GDD §6.1: patrulha apenas hexágonos REVELADOS, não Santuários nem Tempestades
+        const neighbors = getNeighbors(owlHex).filter(
+          (h) => h.revealed && !isSanctuary(h) && h.type !== 'storm'
+        );
+        if (neighbors.length === 0) return null;
+
+        neighbors.sort((a, b) => axialDistance(a, targetHex) - axialDistance(b, targetHex));
+        return neighbors[0];
+      }
+
+      function moveOwlStep(steps) {
+        for (let s = 0; s < steps; s++) {
+          const next = getOwlNextStep();
+          if (!next) return;
+          state.owl.hexId = next.id;
+
+          // Checa se alcançou algum morcego (Santuários são imunes por construção)
+          state.bats.forEach((b) => {
+            if (b.hexId === state.owl.hexId && b.speciesId !== 'vampiro') {
+              const dmg = state.owl.alert ? 2 : 1;
+              b.energy = Math.max(0, b.energy - dmg);
+              state.stats.predatorsHit += 1;
+              addLog(`🦉 A Coruja alcançou ${b.name} (-${dmg} Energia${state.owl.alert ? ', em ALERTA' : ''})!`, 'danger');
+              sfx.owl();
+              applyPredatorImpactOnBabies(b, next, 'owl');
+            }
+          });
+        }
+      }
+
+      // =========================================================
+      // 7. CONDIÇÕES DE VITÓRIA E DERROTA
+      // =========================================================
+      function checkVictoryConditions() {
+        if (state.gameOver) return;
+        const shelter = state.hexes.find((h) => h.type === 'safe_shelter');
+        if (!shelter) return;
+
+        // Acolhe automaticamente filhotes no Abrigo cuja necessidade esteja atendida
+        state.babies.forEach((baby) => {
+          if (baby.inShelter) return;
+          const carrier = baby.carriedByBatId ? state.bats.find((b) => b.id === baby.carriedByBatId) : null;
+          const atShelter = (carrier && carrier.hexId === shelter.id) || baby.hexId === shelter.id;
+
+          if (atShelter && !baby.startled) {
+            // Se for faminto e carregador tiver alimento, alimenta na chegada
+            if (baby.needType === 'faminto' && !baby.needFulfilled && carrier && carrier.carriedFood > 0) {
+              carrier.carriedFood -= 1;
+              baby.needFulfilled = true;
+            }
+            if (baby.needFulfilled) {
+              if (carrier) {
+                carrier.carriedBabies = carrier.carriedBabies.filter((id) => id !== baby.id);
+              }
+              baby.carriedByBatId = null;
+              baby.hexId = shelter.id;
+              baby.inShelter = true;
+              addLog(`🏔️ ${baby.name} foi acolhido em segurança no Abrigo Seguro!`, 'good');
+            }
+          }
+        });
+
+        const allBatsInShelter = state.bats.every((b) => b.hexId === shelter.id);
+        const allBabiesInShelter = state.babies.every((b) => b.inShelter);
+
+        if (allBatsInShelter && allBabiesInShelter) {
+          state.gameOver = true;
+          showResultModal('🏆', 'Vitória da Colônia!',
+            `Todos os ${state.bats.length} morcegos e ${state.babies.length} filhotes foram acolhidos com suas necessidades atendidas na Rodada ${state.round}!`);
+          addLog('🏆 VITÓRIA! A colônia sobreviveu à noite!', 'good');
+          sfx.dawn();
+          return;
+        }
+
+        // Derrota se toda a colônia ficar Exausta (0 Energia) sem comida ou descanso possível
+        const allExhausted = state.bats.every((b) => b.energy <= 0);
+        const totalCardsLeft = state.deckNoite.length + state.deckAmanhecer.length;
+        if (allExhausted && totalCardsLeft <= 1) {
+          triggerDefeat('Toda a colônia ficou Exausta sem forças para alcançar o Abrigo Seguro antes do amanhecer.');
+        }
+      }
+
+      function triggerDefeat(reason) {
+        state.gameOver = true;
+        showResultModal('🌅', 'O Sol Nasceu...', reason);
+      }
+
+      function showResultModal(icon, title, desc) {
+        document.getElementById('modal-icon').textContent = icon;
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+
+        // Estatísticas da partida (FSM GAME_OVER)
+        const s = state.stats;
+        const sheltered = state.babies.filter((b) => b.inShelter).length;
+        const minutes = s.startTime ? Math.max(1, Math.round((Date.now() - s.startTime) / 60000)) : 0;
+        const statsEl = document.getElementById('modal-stats');
+        statsEl.innerHTML = '';
+        const items = [
+          { value: state.round, label: 'Rodadas' },
+          { value: minutes, label: 'Minutos' },
+          { value: s.energySpent, label: 'Energia Gasta' },
+          { value: s.flights, label: 'Voos' },
+          { value: s.sonarPulses, label: 'Pulsos de Sonar' },
+          { value: s.foodCollected, label: 'Alimentos Colhidos' },
+          { value: s.predatorsHit, label: 'Ataques Sofridos' },
+          { value: `${sheltered}/${state.babies.length}`, label: 'Filhotes Acolhidos' }
+        ];
+        items.forEach((it) => {
+          const div = document.createElement('div');
+          div.className = 'stat-item';
+          div.innerHTML = `<div class="stat-value">${it.value}</div><div class="stat-label">${it.label}</div>`;
+          statsEl.appendChild(div);
+        });
+        statsEl.classList.remove('hidden');
+
+        document.getElementById('result-modal').classList.add('open');
+      }
+
+      // =========================================================
+      // 8. RENDERIZAÇÃO DA INTERFACE E TABULEIRO SVG
+      // =========================================================
+      let lastBanner = { kind: 'info', badge: '', title: '', desc: '' };
+
+      function setEventBanner(kind, badge, title, desc) {
+        lastBanner = { kind, badge, title, desc };
+        const badgeEl = document.getElementById('event-badge');
+        badgeEl.className = `badge badge-${kind}`;
+        badgeEl.textContent = badge;
+        document.getElementById('event-title').textContent = title;
+        document.getElementById('event-desc').textContent = desc;
+      }
+
+      // ===== Overlay de Carta da Noite (aviso em destaque) =====
+      const CARD_REVEAL_STYLE = {
+        danger: { icon: '⚠️', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)' },
+        warn: { icon: '🌫️', accent: '#f59e0b', glow: 'rgba(245, 158, 11, 0.45)' },
+        good: { icon: '✨', accent: '#22c55e', glow: 'rgba(34, 197, 94, 0.45)' },
+        info: { icon: '🌙', accent: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)' }
+      };
+
+      function showCardReveal() {
+        const b = lastBanner;
+        const style = CARD_REVEAL_STYLE[b.kind] || CARD_REVEAL_STYLE.info;
+        const overlay = document.getElementById('card-reveal');
+        const inner = overlay.querySelector('.card-reveal-inner');
+        inner.style.setProperty('--card-accent', style.accent);
+        inner.style.setProperty('--card-glow', style.glow);
+        document.getElementById('card-reveal-badge').textContent = b.badge || 'Baralho da Noite';
+        document.getElementById('card-reveal-icon').textContent = style.icon;
+        document.getElementById('card-reveal-title').textContent = b.title;
+        document.getElementById('card-reveal-desc').textContent = b.desc;
+        overlay.classList.add('open');
+      }
+
+      function hideCardReveal() {
+        document.getElementById('card-reveal').classList.remove('open');
+      }
+
+      function setActionHint(text) {
+        document.getElementById('action-hint').innerHTML = text;
+      }
+
+      // GDD §4: Filhote Sonolento não pode ser carregado por morcego Exausto (0 Energia).
+      // Idempotente: chamado a cada render para cobrir qualquer queda de Energia.
+      function enforceSonolentoConstraint() {
+        state.bats.forEach((bat) => {
+          if (bat.energy > 0) return;
+          bat.carriedBabies = bat.carriedBabies.filter((id) => {
+            const baby = state.babies.find((b) => b.id === id);
+            if (baby && baby.needType === 'sonolento') {
+              baby.carriedByBatId = null;
+              baby.hexId = bat.hexId;
+              addLog(`😴 ${bat.name} ficou Exausto e pousou ${baby.name} (Sonolento) no hexágono atual.`, 'warn');
+              return false;
+            }
+            return true;
+          });
+        });
+      }
+
+      function renderAll() {
+        enforceSonolentoConstraint();
+        renderHud();
+        renderBoard();
+        renderActiveBatPanel();
+        renderRoster();
+        renderPredatorsAndBabies();
+        renderLogs();
+      }
+
+      function renderHud() {
+        document.getElementById('hud-round').textContent = state.round;
+        document.getElementById('hud-deck').textContent = state.deckNoite.length;
+        document.getElementById('hud-deck2-count').textContent = state.deckAmanhecer.length;
+        document.getElementById('hud-deck2').classList.toggle('hidden', state.activeDeck !== 'amanhecer');
+        const sheltered = state.babies.filter((b) => b.inShelter).length;
+        document.getElementById('hud-babies').textContent = `${sheltered}/${state.babies.length} Acolhidos`;
+        const totalFood = state.bats.reduce((acc, b) => acc + b.carriedFood, 0);
+        const foodGoal = getFoodNeeded(state.config.babiesCount);
+        document.getElementById('hud-food').textContent = foodGoal > 0 ? `${totalFood}/${foodGoal}` : totalFood;
+      }
+
+      function renderBoard() {
+        const hexLayer = document.getElementById('layer-hexes');
+        const tokenLayer = document.getElementById('layer-tokens');
+        hexLayer.innerHTML = '';
+        tokenLayer.innerHTML = '';
+
+        const activeBat = getActiveBat();
+        const activeHex = getHexById(activeBat.hexId);
+
+        state.hexes.forEach((hex) => {
+          const { x, y } = axialToPixel(hex.q, hex.r);
+          const info = TILE_CATALOG[hex.type];
+          const dist = axialDistance(activeHex, hex);
+          const maxSonar = state.fogActive ? 1 : activeBat.sonarRange;
+
+          const isFlyTarget = state.actionMode === 'fly' && dist === 1;
+          const isSonarTarget = state.actionMode === 'sonar' && dist >= 1 && dist <= maxSonar;
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'hex-group');
+          g.addEventListener('click', () => handleHexClick(hex.id));
+
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          poly.setAttribute('class', 'hex-shape');
+          poly.setAttribute('points', hexPolygonPoints(x, y, HEX_SIZE - 2));
+
+          if (hex.revealed) {
+            poly.setAttribute('fill', info.fill);
+            poly.setAttribute('stroke', isFlyTarget ? '#38bdf8' : isSonarTarget ? '#22d3ee' : info.stroke);
+            poly.setAttribute('stroke-width', isFlyTarget || isSonarTarget ? '3.5' : '2');
+          } else {
+            poly.setAttribute('fill', '#0f172a');
+            poly.setAttribute('stroke', isSonarTarget ? '#22d3ee' : isFlyTarget ? '#38bdf8' : '#334155');
+            poly.setAttribute('stroke-width', isSonarTarget || isFlyTarget ? '3.2' : '1.6');
+            if (isSonarTarget) {
+              poly.setAttribute('stroke-dasharray', '5,3');
+            }
+          }
+          g.appendChild(poly);
+
+          // Ícone e título do hexágono
+          const iconTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          iconTxt.setAttribute('x', x);
+          iconTxt.setAttribute('y', y - 4);
+          iconTxt.setAttribute('text-anchor', 'middle');
+          iconTxt.setAttribute('font-size', hex.revealed ? '18' : '16');
+          iconTxt.textContent = hex.revealed ? info.icon : '❓';
+          g.appendChild(iconTxt);
+
+          const labelTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          labelTxt.setAttribute('x', x);
+          labelTxt.setAttribute('y', y + 13);
+          labelTxt.setAttribute('text-anchor', 'middle');
+          labelTxt.setAttribute('font-size', '9.5');
+          labelTxt.setAttribute('font-weight', '700');
+          labelTxt.setAttribute('fill', hex.revealed ? '#e2e8f0' : '#64748b');
+          labelTxt.textContent = hex.revealed ? info.short : 'Escuro';
+          g.appendChild(labelTxt);
+
+          // Fichas de alimento no hexágono revelado
+          if (hex.revealed && hex.foodTokens > 0) {
+            const foodTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            foodTxt.setAttribute('x', x);
+            foodTxt.setAttribute('y', y + 26);
+            foodTxt.setAttribute('text-anchor', 'middle');
+            foodTxt.setAttribute('font-size', '9');
+            foodTxt.setAttribute('fill', '#fde047');
+            foodTxt.textContent = `🍒×${hex.foodTokens}`;
+            g.appendChild(foodTxt);
+          }
+
+          hexLayer.appendChild(g);
+        });
+
+        // Fichas de Filhotes livres no mapa
+        state.babies.forEach((baby, idx) => {
+          if (baby.carriedByBatId || baby.inShelter) return;
+          const hex = getHexById(baby.hexId);
+          if (!hex) return;
+          const { x, y } = axialToPixel(hex.q, hex.r);
+          const bx = x - 20 + idx * 10;
+          const by = y + 18;
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', bx);
+          circle.setAttribute('cy', by);
+          circle.setAttribute('r', '10');
+          circle.setAttribute('fill', '#b45309');
+          circle.setAttribute('stroke', '#fde68a');
+          circle.setAttribute('stroke-width', '1.8');
+          circle.setAttribute('pointer-events', 'none');
+          tokenLayer.appendChild(circle);
+
+          const img = document.createElementNS(SVGNS, 'image');
+          img.setAttribute('x', bx - 9);
+          img.setAttribute('y', by - 9);
+          img.setAttribute('width', '18');
+          img.setAttribute('height', '18');
+          img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', BABY_BAT_DATA_URI);
+          img.setAttribute('href', BABY_BAT_DATA_URI);
+          img.setAttribute('pointer-events', 'none');
+          tokenLayer.appendChild(img);
+        });
+
+        // Predadores (Coruja e Serpente) — só visíveis com hex revelado ou em alerta
+        const owlHex = getHexById(state.owl.hexId);
+        if (owlHex && (owlHex.revealed || state.owl.alert)) {
+          const { x, y } = axialToPixel(owlHex.q, owlHex.r);
+          const ox = x + 21;
+          const oy = y - 16;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', ox);
+          c.setAttribute('cy', oy);
+          c.setAttribute('r', '12');
+          c.setAttribute('fill', state.owl.alert ? '#be123c' : '#334155');
+          c.setAttribute('stroke', state.owl.alert ? '#fda4af' : '#fbbf24');
+          c.setAttribute('stroke-width', '2.2');
+          c.setAttribute('pointer-events', 'none');
+          tokenLayer.appendChild(c);
+
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', ox);
+          t.setAttribute('y', oy + 4);
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', '13');
+          t.setAttribute('pointer-events', 'none');
+          t.textContent = '🦉';
+          tokenLayer.appendChild(t);
+
+          // Sinalização de Intenção (GDD §6.1): linha de mira para o próximo passo
+          if (!state.gameOver) {
+            const nextStep = getOwlNextStep();
+            if (nextStep) {
+              const { x: nx, y: ny } = axialToPixel(nextStep.q, nextStep.r);
+              const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+              line.setAttribute('x1', x);
+              line.setAttribute('y1', y);
+              line.setAttribute('x2', nx);
+              line.setAttribute('y2', ny);
+              line.setAttribute('stroke', state.owl.alert ? '#f43f5e' : '#fbbf24');
+              line.setAttribute('stroke-width', '2.5');
+              line.setAttribute('stroke-dasharray', '6,4');
+              line.setAttribute('opacity', '0.85');
+              line.setAttribute('pointer-events', 'none');
+              tokenLayer.appendChild(line);
+
+              const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              arrow.setAttribute('cx', nx);
+              arrow.setAttribute('cy', ny);
+              arrow.setAttribute('r', '4');
+              arrow.setAttribute('fill', state.owl.alert ? '#f43f5e' : '#fbbf24');
+              arrow.setAttribute('pointer-events', 'none');
+              tokenLayer.appendChild(arrow);
+            }
+          }
+        }
+
+        const serpHex = getHexById(state.serpent.hexId);
+        if (serpHex && (serpHex.revealed || state.serpent.alert)) {
+          const { x, y } = axialToPixel(serpHex.q, serpHex.r);
+          const sx = x + 21;
+          const sy = y + 16;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', sx);
+          c.setAttribute('cy', sy);
+          c.setAttribute('r', '11');
+          c.setAttribute('fill', state.serpent.alert ? '#4d7c0f' : '#1e293b');
+          c.setAttribute('stroke', state.serpent.alert ? '#bef264' : '#a3e635');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('pointer-events', 'none');
+          tokenLayer.appendChild(c);
+
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', sx);
+          t.setAttribute('y', sy + 3.5);
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', '12');
+          t.setAttribute('pointer-events', 'none');
+          t.textContent = '🐍';
+          tokenLayer.appendChild(t);
+        }
+
+        // Fichas dos Morcegos Jogadores
+        state.bats.forEach((bat, idx) => {
+          const hex = getHexById(bat.hexId);
+          if (!hex) return;
+          const { x, y } = axialToPixel(hex.q, hex.r);
+          const offsets = [
+            { dx: -18, dy: -16 },
+            { dx: 0, dy: -22 },
+            { dx: -16, dy: 6 },
+            { dx: 12, dy: 6 }
+          ];
+          const off = offsets[idx % offsets.length];
+          const bx = x + off.dx;
+          const by = y + off.dy;
+          const isTurn = idx === state.turnIndex;
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', bx);
+          circle.setAttribute('cy', by);
+          circle.setAttribute('r', isTurn ? '14' : '12');
+          circle.setAttribute('fill', bat.color);
+          circle.setAttribute('stroke', isTurn ? '#fde047' : '#ffffff');
+          circle.setAttribute('stroke-width', isTurn ? '3' : '1.6');
+          circle.setAttribute('pointer-events', 'none');
+          tokenLayer.appendChild(circle);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', bx);
+          txt.setAttribute('y', by + 4.5);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '13');
+          txt.setAttribute('pointer-events', 'none');
+          txt.textContent = bat.emoji;
+          tokenLayer.appendChild(txt);
+        });
+      }
+
+      function renderActiveBatPanel() {
+        const bat = getActiveBat();
+        const sp = SPECIES_DATA.find((s) => s.id === bat.speciesId);
+
+        const avatar = document.getElementById('active-bat-avatar');
+        avatar.textContent = bat.emoji;
+        avatar.style.background = bat.color;
+
+        document.getElementById('active-bat-name').textContent = bat.name;
+        document.getElementById('active-bat-ability').textContent = sp ? sp.abilityText : '';
+        document.getElementById('active-bat-exhausted').classList.toggle('hidden', bat.energy > 0);
+        document.getElementById('active-bat-energy-text').textContent = `${bat.energy}/${bat.maxEnergy}`;
+        document.getElementById('active-bat-cargo-text').textContent = `${getBatCargo(bat)}/${bat.carryCapacity}`;
+
+        const pips = document.getElementById('active-bat-pips');
+        pips.innerHTML = '';
+        for (let i = 0; i < bat.maxEnergy; i++) {
+          const pip = document.createElement('div');
+          pip.className = 'energy-pip' + (i < bat.energy ? ' filled' : '');
+          pips.appendChild(pip);
+        }
+
+        const btnFly = document.getElementById('btn-fly');
+        const btnSonar = document.getElementById('btn-sonar');
+        btnFly.classList.toggle('active-mode', state.actionMode === 'fly');
+        btnSonar.classList.toggle('active-mode', state.actionMode === 'sonar');
+
+        document.getElementById('btn-sonar-sub').textContent = state.freeSonarNext
+          ? '0 Energia (Eco Favorável!)'
+          : `1 Energia (alcance ${state.fogActive ? 1 : bat.sonarRange})`;
+
+        document.getElementById('btn-fly-sub').textContent = state.freeFlightNext
+          ? '0 Energia (Voo Livre!)'
+          : '1+ Energia (clique no mapa)';
+
+        const disabled = state.gameOver;
+        btnFly.disabled = disabled || (bat.energy <= 0 && !state.freeFlightNext);
+        btnSonar.disabled = disabled || (!state.freeSonarNext && bat.energy < 1);
+        document.getElementById('btn-collect').disabled = disabled;
+        document.getElementById('btn-drop').disabled = disabled || bat.carriedBabies.length === 0;
+        document.getElementById('btn-pass').disabled = disabled;
+        document.getElementById('btn-care').disabled = disabled;
+        document.getElementById('btn-rest').disabled = disabled;
+        document.getElementById('btn-end-turn').disabled = disabled;
+      }
+
+      function renderRoster() {
+        const grid = document.getElementById('roster-grid');
+        grid.innerHTML = '';
+
+        state.bats.forEach((bat, idx) => {
+          const hex = getHexById(bat.hexId);
+          const card = document.createElement('div');
+          card.className = 'bat-card' + (idx === state.turnIndex ? ' is-turn' : '');
+          card.addEventListener('click', () => {
+            setActionHint(`${bat.name}: Energia ${bat.energy}/${bat.maxEnergy}, Carga ${getBatCargo(bat)}/${bat.carryCapacity}, em ${TILE_CATALOG[hex.type].name}.`);
+          });
+
+          const babyNames = bat.carriedBabies
+            .map((id) => state.babies.find((b) => b.id === id))
+            .filter(Boolean)
+            .map((b) => `${b.needEmoji}${b.name}`)
+            .join(', ');
+
+          card.innerHTML = `
+            <div class="bat-card-top">
+              <strong>${bat.emoji} ${bat.name}</strong>
+              <span class="tag ${idx === state.turnIndex ? 'tag-need' : 'tag-ok'}">${idx === state.turnIndex ? 'Turno' : `${bat.energy}⚡`}</span>
+            </div>
+            <div class="bat-card-meta">
+              <span>Local: ${hex && hex.revealed ? TILE_CATALOG[hex.type].short : 'Floresta'}</span>
+              <span>Carga: ${babyNames || 'Sem filhote'} • ${bat.carriedFood}🍒</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function renderPredatorsAndBabies() {
+        const predEl = document.getElementById('predators-status');
+        const owlHex = getHexById(state.owl.hexId);
+        const serpHex = getHexById(state.serpent.hexId);
+        const owlVisible = owlHex && (owlHex.revealed || state.owl.alert);
+
+        predEl.innerHTML = `
+          <div class="status-item ${state.owl.alert ? 'alert-owl' : ''}">
+            <div class="status-row">
+              <strong>🦉 Coruja-do-Mato</strong>
+              <span class="tag ${owlVisible ? (state.owl.alert ? 'tag-alerta' : 'tag-espreita') : 'tag-espreita'}">${owlVisible ? (state.owl.alert ? 'Alerta' : 'Espreita') : 'Desconhecida'}</span>
+            </div>
+            <div style="color:var(--text-muted);font-size:0.74rem;">
+              ${owlVisible ? `Área: ${owlHex.revealed ? TILE_CATALOG[owlHex.type].short : 'Escuro'} • Caça aérea` : 'Posição desconhecida — use sonar para localizá-la'}
+            </div>
+          </div>
+          <div class="status-item ${state.serpent.alert ? 'alert-serpent' : ''}">
+            <div class="status-row">
+              <strong>🐍 Serpente</strong>
+              <span class="tag ${state.serpent.alert ? 'tag-alerta' : 'tag-espreita'}">${state.serpent.alert ? 'Alerta' : 'Espreita'}</span>
+            </div>
+            <div style="color:var(--text-muted);font-size:0.74rem;">
+              Área: ${serpHex && serpHex.revealed ? TILE_CATALOG[serpHex.type].short : 'Oculta'} • Emboscada
+            </div>
+          </div>
+        `;
+
+        const babiesEl = document.getElementById('babies-status');
+        babiesEl.innerHTML = '';
+        state.babies.forEach((baby) => {
+          const carrier = baby.carriedByBatId ? state.bats.find((b) => b.id === baby.carriedByBatId) : null;
+          const bHex = getHexById(baby.hexId);
+          const locText = baby.inShelter
+            ? 'Acolhido no Abrigo Seguro'
+            : carrier
+            ? `No colo de ${carrier.name}`
+            : `No chão em ${bHex && bHex.revealed ? TILE_CATALOG[bHex.type].short : 'Floresta'}`;
+
+          const item = document.createElement('div');
+          item.className = 'status-item';
+          item.innerHTML = `
+            <div class="status-row">
+              <strong>${BABY_BAT_SVG} ${baby.name} (${baby.needEmoji} ${baby.needLabel})</strong>
+              <span class="tag ${baby.inShelter || baby.needFulfilled ? 'tag-ok' : 'tag-need'}">
+                ${baby.inShelter ? 'Acolhido' : baby.startled ? 'Assustado!' : baby.needFulfilled ? 'Atendido' : 'Pendente'}
+              </span>
+            </div>
+            <div style="color:var(--text-muted);font-size:0.74rem;">${locText}</div>
+          `;
+          babiesEl.appendChild(item);
+        });
+      }
+
+      function renderLogs() {
+        const box = document.getElementById('tab-log');
+        box.innerHTML = '';
+        state.logs.forEach((entry) => {
+          const div = document.createElement('div');
+          div.className = `log-entry ${entry.kind}`;
+          div.textContent = `[R${entry.round}] ${entry.text}`;
+          box.appendChild(div);
+        });
+      }
+
+      // =========================================================
+      // 9. CONFIGURAÇÃO DA TELA INICIAL E EVENTOS DOM
+      // =========================================================
+      function renderSpeciesSelector() {
+        const container = document.getElementById('species-selector');
+        container.innerHTML = '';
+
+        SPECIES_DATA.forEach((sp, index) => {
+          const isSelected = state.config.selectedSpecies.slice(0, state.config.playerCount).includes(sp.id);
+          const card = document.createElement('div');
+          card.className = 'species-card' + (isSelected ? ' selected' : '');
+          card.innerHTML = `
+            <div class="species-header">
+              <span class="species-name">${sp.emoji} ${sp.name}</span>
+              <span class="tag ${isSelected ? 'tag-ok' : 'tag-espreita'}">${isSelected ? 'Na Colônia' : 'Reserva'}</span>
+            </div>
+            <div class="species-role">${sp.role}</div>
+            <div class="species-desc">${sp.abilityText}</div>
+          `;
+
+          card.addEventListener('click', () => {
+            const current = state.config.selectedSpecies.slice(0, state.config.playerCount);
+            if (current.includes(sp.id)) {
+              // Move para o fim para trocar por outra espécie reserva
+              const others = state.config.selectedSpecies.filter((id) => id !== sp.id);
+              state.config.selectedSpecies = [...others, sp.id];
+            } else {
+              // Substitui o último slot ativo por esta espécie
+              const kept = current.slice(0, state.config.playerCount - 1);
+              const rest = state.config.selectedSpecies.filter((id) => !kept.includes(id) && id !== sp.id);
+              state.config.selectedSpecies = [...kept, sp.id, ...rest];
+            }
+            renderSpeciesSelector();
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      // =========================================================
+      // 10. SALVAR / CARREGAR PARTIDA (localStorage)
+      // =========================================================
+      const SAVE_KEY = 'antes_do_amanhecer_save_v1';
+
+      function saveGame() {
+        if (state.gameOver) {
+          setActionHint('A partida já terminou. Inicie uma nova para salvar.');
+          return;
+        }
+        const snapshot = {
+          config: state.config,
+          round: state.round,
+          turnIndex: state.turnIndex,
+          fogActive: state.fogActive,
+          freeSonarNext: state.freeSonarNext,
+          freeFlightNext: state.freeFlightNext,
+          firstRaysSeen: state.firstRaysSeen,
+          hexes: state.hexes,
+          bats: state.bats,
+          babies: state.babies,
+          owl: state.owl,
+          serpent: state.serpent,
+          deckNoite: state.deckNoite,
+          deckAmanhecer: state.deckAmanhecer,
+          activeDeck: state.activeDeck,
+          turnsSinceDraw: state.turnsSinceDraw,
+          doubleEchoNext: state.doubleEchoNext,
+          logs: state.logs,
+          stats: state.stats
+        };
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+          addLog('💾 Partida salva com sucesso!', 'good');
+          setActionHint('Partida salva. Você pode fechar a aba e continuar depois.');
+          sfx.good();
+          refreshContinueButton();
+        } catch (e) {
+          setActionHint('Não foi possível salvar (armazenamento indisponível).');
+        }
+      }
+
+      function loadGame() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(SAVE_KEY);
+        } catch (e) {
+          raw = null;
+        }
+        if (!raw) {
+          setActionHint('Nenhuma partida salva encontrada.');
+          return;
+        }
+        try {
+          const s = JSON.parse(raw);
+          state.config = s.config;
+          state.round = s.round;
+          state.turnIndex = s.turnIndex;
+          state.actionMode = null;
+          state.fogActive = s.fogActive;
+          state.freeSonarNext = s.freeSonarNext;
+          state.freeFlightNext = s.freeFlightNext || false;
+          state.firstRaysSeen = s.firstRaysSeen;
+          state.gameOver = false;
+          state.hexes = (s.hexes || []).map((h) => ({
+            stormCleared: false,
+            stormHit: false,
+            revealedBySonar: false,
+            ...h
+          }));
+          state.bats = s.bats;
+          state.babies = s.babies;
+          state.owl = s.owl;
+          state.serpent = s.serpent;
+          // Compatibilidade com saves antigos (deck único)
+          if (s.deckNoite && s.deckAmanhecer) {
+            state.deckNoite = s.deckNoite;
+            state.deckAmanhecer = s.deckAmanhecer;
+            state.activeDeck = s.activeDeck || 'noite';
+            state.turnsSinceDraw = s.turnsSinceDraw || 0;
+            state.doubleEchoNext = s.doubleEchoNext || false;
+          } else if (Array.isArray(s.deck)) {
+            // Save antigo: reconstrói os dois decks a partir do deck único
+            const dawnIdx = s.deck.findIndex((c) => c.effect === 'dawn');
+            const raysIdx = s.deck.findIndex((c) => c.effect === 'first_rays');
+            state.deckNoite = s.deck.slice(0, raysIdx === -1 ? s.deck.length : raysIdx + 1);
+            state.deckAmanhecer = s.deck.slice(raysIdx === -1 ? s.deck.length : raysIdx + 1, dawnIdx === -1 ? s.deck.length : dawnIdx);
+            state.activeDeck = state.firstRaysSeen ? 'amanhecer' : 'noite';
+            state.turnsSinceDraw = 0;
+            state.doubleEchoNext = false;
+          } else {
+            state.deckNoite = shuffle(DECK_NOITE_TEMPLATE.map((c) => ({ ...c })));
+            state.deckAmanhecer = shuffle(DECK_AMANHECER_TEMPLATE.map((c) => ({ ...c })));
+            state.activeDeck = 'noite';
+            state.turnsSinceDraw = 0;
+            state.doubleEchoNext = false;
+          }
+          state.logs = s.logs || [];
+          state.stats = s.stats || state.stats;
+
+          document.getElementById('setup-screen').classList.add('hidden');
+          document.getElementById('game-screen').classList.remove('hidden');
+          document.getElementById('hud-bar').classList.remove('hidden');
+          document.getElementById('result-modal').classList.remove('open');
+          document.getElementById('dawn-tint').classList.toggle('active', state.firstRaysSeen);
+          document.getElementById('hud-dawn-pill').classList.toggle('hidden', !state.firstRaysSeen);
+
+          addLog('📂 Partida carregada. Boa continuação!', 'good');
+          setActionHint(`Partida carregada — Rodada ${state.round}, turno de ${getActiveBat().name}.`);
+          sfx.good();
+          renderAll();
+        } catch (e) {
+          setActionHint('Falha ao carregar a partida salva (dados corrompidos).');
+        }
+      }
+
+      function getFoodNeeded(babiesCount) {
+        return Array.from({ length: babiesCount }, (_, i) => i % BABY_ARCHETYPES.length)
+          .filter((archIdx) => BABY_ARCHETYPES[archIdx].needType === 'faminto').length;
+      }
+
+      function updateGoalBox() {
+        const babiesCount = state.config.babiesCount;
+        const foodNeeded = getFoodNeeded(babiesCount);
+        document.getElementById('goal-bats').textContent = state.config.playerCount;
+        document.getElementById('goal-babies').textContent = babiesCount;
+        document.getElementById('goal-food').textContent = foodNeeded;
+        const note = document.getElementById('goal-note');
+        note.textContent = foodNeeded > 0
+          ? `Nesta configuração, ${foodNeeded} filhote(s) faminto(s) exigem ${foodNeeded} Alimento(s) antes de serem acolhidos. Os demais filhotes exigem Energia (acalmar/confortar), não alimento.`
+          : 'Nesta configuração não há filhotes famintos — nenhum Alimento é obrigatório, mas os filhotes exigem Energia (acalmar/confortar) para serem acolhidos.';
+      }
+
+      function bindUI() {
+        // Controles de Setup
+        document.querySelectorAll('#player-count-btns button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#player-count-btns button').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.config.playerCount = Number(btn.dataset.count);
+            renderSpeciesSelector();
+            updateGoalBox();
+          });
+        });
+
+        document.querySelectorAll('#baby-count-btns button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#baby-count-btns button').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.config.babiesCount = Number(btn.dataset.babies);
+            updateGoalBox();
+          });
+        });
+
+        document.getElementById('btn-start-game').addEventListener('click', initGame);
+        document.getElementById('btn-modal-restart').addEventListener('click', initGame);
+
+        document.getElementById('btn-back-setup').addEventListener('click', () => {
+          document.getElementById('game-screen').classList.add('hidden');
+          document.getElementById('hud-bar').classList.add('hidden');
+          document.getElementById('setup-screen').classList.remove('hidden');
+          document.getElementById('dawn-tint').classList.remove('active');
+        });
+
+        document.getElementById('btn-save-game').addEventListener('click', saveGame);
+        document.getElementById('btn-load-game').addEventListener('click', loadGame);
+        document.getElementById('btn-continue-game').addEventListener('click', loadGame);
+
+        // Modal de instruções
+        const helpModal = document.getElementById('help-modal');
+        const openHelp = () => helpModal.classList.add('open');
+        const closeHelp = () => helpModal.classList.remove('open');
+        document.getElementById('btn-help').addEventListener('click', openHelp);
+        document.getElementById('btn-help-setup').addEventListener('click', openHelp);
+        document.getElementById('btn-help-close').addEventListener('click', closeHelp);
+        helpModal.addEventListener('click', (e) => {
+          if (e.target === helpModal) closeHelp();
+        });
+
+        // Overlay de Carta da Noite: fecha ao clicar em qualquer lugar
+        document.getElementById('card-reveal').addEventListener('click', hideCardReveal);
+
+        // Ações de turno
+        document.getElementById('btn-fly').addEventListener('click', () => {
+          state.actionMode = state.actionMode === 'fly' ? null : 'fly';
+          renderActiveBatPanel();
+          renderBoard();
+          setActionHint(
+            state.actionMode === 'fly'
+              ? 'Modo <strong>Voar</strong> ativo: clique em um hexágono vizinho no mapa.'
+              : 'Modo de voo cancelado.'
+          );
+        });
+
+        document.getElementById('btn-sonar').addEventListener('click', () => {
+          state.actionMode = state.actionMode === 'sonar' ? null : 'sonar';
+          renderActiveBatPanel();
+          renderBoard();
+          setActionHint(
+            state.actionMode === 'sonar'
+              ? 'Modo <strong>Pulso de Sonar</strong> ativo: clique em um hexágono escuro dentro do alcance.'
+              : 'Modo de sonar cancelado.'
+          );
+        });
+
+        document.getElementById('btn-collect').addEventListener('click', handleCollect);
+        document.getElementById('btn-drop').addEventListener('click', handleDropBaby);
+        document.getElementById('btn-pass').addEventListener('click', handlePassOrSupport);
+        document.getElementById('btn-care').addEventListener('click', handleCareBaby);
+        document.getElementById('btn-rest').addEventListener('click', handleRest);
+        document.getElementById('btn-end-turn').addEventListener('click', handleEndTurn);
+
+        // Abas laterais
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            const target = btn.dataset.tab;
+            document.getElementById('tab-log').classList.toggle('hidden', target !== 'log');
+            document.getElementById('tab-rules').classList.toggle('hidden', target !== 'rules');
+            document.getElementById('tab-tuning').classList.toggle('hidden', target !== 'tuning');
+          });
+        });
+
+        // Ajustes de Playtest
+        document.getElementById('btn-apply-tuning').addEventListener('click', () => {
+          const sEn = Math.max(2, Math.min(6, Number(document.getElementById('tune-start-energy').value) || 4));
+          const mEn = Math.max(3, Math.min(8, Number(document.getElementById('tune-max-energy').value) || 5));
+          state.config.startEnergy = sEn;
+          state.config.maxEnergy = mEn;
+
+          state.bats.forEach((b) => {
+            b.maxEnergy = mEn;
+            b.energy = Math.min(mEn, Math.max(b.energy, sEn));
+          });
+          addLog(`⚙️ Parâmetros ajustados: Energia Inicial ${sEn}, Energia Máx ${mEn}.`, 'info');
+          renderAll();
+        });
+      }
+
+      function refreshContinueButton() {
+        let hasSave = false;
+        try {
+          hasSave = !!localStorage.getItem(SAVE_KEY);
+        } catch (e) {
+          hasSave = false;
+        }
+        document.getElementById('btn-continue-game').classList.toggle('hidden', !hasSave);
+      }
+
+      // Injeta o ícone de filhote com fralda nos pontos estáticos da interface
+      function injectBabyBatIcons() {
+        ['hud-babies-icon', 'goal-babies-icon', 'help-babies-icon'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = BABY_BAT_SVG;
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          renderSpeciesSelector();
+          bindUI();
+          updateGoalBox();
+          refreshContinueButton();
+          injectBabyBatIcons();
+        });
+      } else {
+        renderSpeciesSelector();
+        bindUI();
+        updateGoalBox();
+        refreshContinueButton();
+        injectBabyBatIcons();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+# Changelog — Antes do Amanhecer
+
+Protótipo digital cooperativo de tabuleiro (arquivo único `antes_do_amanhecer_prot_tipo_digital.html`).
+Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test no navegador).
+
+---
+
+## [Não versionado] — 2026-11-28
+
+### 🃏 Sistema de Dois Baralhos (16 → 24 cartas)
+Reestrutura o baralho da noite em **dois decks** para garantir que **O Amanhecer** nunca apareça cedo e que o aviso (**Primeiros Raios**) sempre venha antes dele — pensado para a futura versão física (cartas embaralhadas).
+
+- **Deck da Noite (16 cartas):** comprado **1 carta a cada 2 rodadas**. Contém os eventos da noite + **Lua Nova** (nova) + **Primeiros Raios** (aviso).
+- **Deck do Amanhecer (8 cartas):** ativado quando **Primeiros Raios** é comprada; comprado **1 carta por rodada**. Contém os eventos finais + **O Amanhecer**.
+- **8 cartas novas:**
+  - **Lua Nova** (Clima/aviso): sonar cai para alcance 1 nesta rodada.
+  - **Vento Cortante** (Clima/aviso): todos os morcegos perdem 1 Energia.
+  - **Tempestade Súbita** (Clima/perigo): 1 hexágono aleatório vira Tempestade (nunca santuário, ninho, serpente ou hex ocupado).
+  - **Canto da Coruja** (Predador/perigo): Coruja entra em Alerta e avança 2 hexágonos.
+  - **Serpente em Movimento** (Predador/info): Serpente muda para outra árvore frutífera.
+  - **Abrigo Provisório** (Alívio): todos os morcegos ganham +1 Energia.
+  - **Colheita Abundante** (Floresta): +1 alimento em uma árvore frutífera aleatória.
+  - **Eco Duplo** (Ecolocalização): o próximo Pulso de Sonar revela 3 hexágonos (alvo + 2 vizinhos).
+- **Correção de bug:** no modo antigo, em "Tenso" o **Primeiros Raios** podia sair **depois** do Amanhecer. Agora o aviso é estruturalmente anterior.
+- **HUD:** o pill do baralho mostra os dois contadores (`Noite: N · Amanhecer: M`); o contador do Amanhecer só aparece após a troca de deck.
+- **Save/Load:** persiste `deckNoite`, `deckAmanhecer`, `activeDeck`, `turnsSinceDraw` e `doubleEchoNext`; saves antigos (deck único) são reconstruídos automaticamente.
+- **Remoções:** seletor de dificuldade "Equilibrado/Tenso" (a posição do Amanhecer agora é estrutural) e o ajuste de "Comprar Carta" no playtest (a cadência agora é fixa por deck).
+- **Modal "Como Jogar":** seção de baralho reescrita para os dois decks, listando as 8 cartas novas.
+
+> **Nota de cadência:** "1 carta por rodada" é interpretado como **por rodada completa** (fim de rodada, quando o turno volta ao primeiro morcego), não por turno individual de cada morcego — mais simples para a versão física e com melhor ritmo.
+
+---
+
+## [Não versionado] — 2026-11-27
+
+### 🐛 Correções de Regras (alinhamento com o GDD)
+- **Tempestade (§5):** separou o custo de entrada do custo de saída.
+  - `stormHit` → -1 Energia na **primeira** travessia (uma única vez).
+  - `stormCleared` → +1 Energia para **sair** até que um morcego realmente atravesse.
+  - Validado com teste de unidade do estado (11/11 casos).
+- **Coruja (§6.1):** reescrita da lógica de patrulha e ataque.
+  - Patrulha apenas hexágonos **revelados**, excluindo santuários e tempestades.
+  - Dano escalonado: **-1 em Espreita**, **-2 em Alerta**.
+  - Alvo: prioriza morcego carregando filhote Faminto (fora de santuário); senão, o mais próximo fora de santuário.
+  - **Nunca** entra em `start_cave` ou `safe_shelter` nem ataca morcegos dentro deles.
+- **Ninho da Coruja (§5):** alerta só é disparado ao entrar **sem** revelação prévia por sonar.
+- **Serpente (§6.2):** emboscada também ao **coletar** fruta na árvore dela sem sonar prévio (-1 Energia + solta 1 alimento).
+- **Flag `revealedBySonar`:** adicionada no sonar (alvo + revelação extra do orelhudo) para suportar as regras acima.
+- **Filhote Sonolento (§4):** restrição dinâmica — se o morcego carregador ficar com 0 Energia, o filhote é pousado automaticamente (antes só checava no momento de pegar).
+
+### ✨ Novos Recursos
+- **Linha de intenção da Coruja:** traço tracejado + seta no tabuleiro SVG apontando o próximo passo, colorido pelo estado de alerta.
+- **Estatísticas da partida:** 8 indicadores no modal de resultado (Rodadas, Minutos, Energia Gasta, Voos, Pulsos de Sonar, Alimentos Colhidos, Ataques Sofridos, Filhotes Acolhidos).
+- **Efeitos sonoros (WebAudio procedural):** sonar, batida de asas, coleta, coruja, perigo, sucesso e amanhecer — sem arquivos externos.
+- **Animação de sonar:** ondulação (ripple) no hexágono alvo.
+- **Tint de amanhecer:** overlay `#dawn-tint` ativado pela carta "Primeiros Raios".
+- **Salvar / Carregar (localStorage):** botões no HUD + "Continuar Partida Salva" na tela inicial; compatível com saves antigos (defaults defensivos).
+
+### 🃏 Baralho da Noite (12 → 16 cartas)
+- **Voo Livre** (Cooperação): próximo voo custa 0 Energia (mesmo com 0 Energia).
+- **Céu que Limpa** (Clima): limpa todas as tempestades (remove custo de saída).
+- **Coruja em Repouso** (Predador): a Coruja volta a Espreita (alerta desligado).
+- **Serpente em Retirada** (Predador): a Serpente desliga o alerta.
+- Estado `freeFlightNext` integrado a save/load e ao botão de voo ("0 Energia (Voo Livre!)").
+
+### 📖 Instruções Detalhadas
+- **Modal "Como Jogar"** com 8 seções: Objetivo, Estrutura do Turno, Espécies, Filhotes e Necessidades, Terrenos, Predadores, Baralho da Noite (16 cartas) e Dicas.
+- Botões "❓ Como Jogar" no HUD e na tela inicial.
+
+### 🎨 Identidade Visual
+- **Ícones de morcego:** as 4 espécies agora usam 🦇 (diferenciação por cor: orelhudo `#0891b2`, raposa `#d97706`, pescador `#2563eb`, vampiro `#be123c`).
+- **Revelação de carta em destaque:** overlay `#card-reveal` (z-index 80) mostra cada carta da noite com ícone, selo, título, descrição e cor de destaque por tipo (perigo/aviso/bom/info); fecha ao clicar.
+- **Meta da Partida (tela inicial):** caixa destacada que mostra quantos **morcegos**, **filhotes** e **alimentos** precisam chegar ao Abrigo Seguro; atualiza dinamicamente ao mudar o número de jogadores/filhotes.
+- **HUD de alimento:** agora exibe `possuído/meta` (ex.: `0/1`).
+- **Ícone de filhote corrigido:** substituído 🐣 (pintinho) por 🦇 — morcegos são mamíferos, não nascem de ovos.
+- **Fralda nos filhotes:** novo ícone SVG de filhote de morcego com fralda, aplicado em 5 pontos (HUD, caixa de meta, modal de ajuda, tokens do mapa e painel de status). Morcegos adultos permanecem 🦇 simples.
+- **Coruja respeita a névoa de guerra:** o token 🦉 (e a linha de intenção) só aparece quando o hex da coruja é **revelado** (sonar/ao entrar) ou quando ela entra em **Alerta** — antes disso o painel de status mostra "Desconhecida". Alinha a coruja ao comportamento da serpente.
+
+---
+
+## [Base] — Protótipo original
+- Tabuleiro hexagonal (16 peças) em SVG com névoa de guerra.
+- 4 espécies de morcego com habilidades distintas.
+- Mecânicas de voo, sonar/ecolocalização, coleta, cuidado de filhotes e revezamento.
+- 3 arquétipos de filhote (Faminto, Medroso, Sonolento).
+- Predadores (Coruja e Serpente) e baralho de eventos da noite.
+- Condições de vitória/derrota, tela de configuração e aba de playtest.
