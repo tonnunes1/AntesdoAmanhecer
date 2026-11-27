@@ -1399,6 +1399,7 @@
       <div class="help-section">
         <h3>🔄 Estrutura do Turno</h3>
         <p>No seu turno, você pode realizar <strong>máximo de 3 ações</strong> (de qualquer combinação), desde que tenha Energia e Carga. Ao usar a 3ª ação, o turno <strong>encerra automaticamente</strong>. <strong>Descansar</strong> não consome ação (já encerra o turno).</p>
+        <p>⚠️ <strong>Morcego Exausto (0 Energia):</strong> a única ação permitida é <strong>Descansar</strong> (ou Encerrar Turno). Isso vale mesmo com cartas de voo/sonar grátis (Voo Livre, Eco Favorável).</p>
         <ul>
           <li><strong>🪽 Voar (1+ Energia):</strong> move para 1 hexágono adjacente. Rios custam +1 (exceto Pescador).</li>
           <li><strong>📡 Pulso de Sonar (1 Energia):</strong> revela um hexágono escuro no alcance <strong>sem disparar armadilhas</strong>. Essencial antes de entrar em Ninhos de Coruja ou árvores com Serpente. O <strong>Morcego-orelhudo</strong> revela <strong>2 hexágonos por pulso</strong> e <strong>você escolhe quais são</strong>: clique no 1º hex, depois no 2º (ou clique no 1º de novo para encerrar com 1).</li>
@@ -2120,6 +2121,10 @@
           }
 
           // 1º passo: escolher o 1º hex (custa a energia do pulso)
+          if (bat.energy <= 0) {
+            setActionHint(`${bat.name} está Exausto! A única ação disponível é Descansar.`);
+            return;
+          }
           const cost = state.freeSonarNext ? 0 : 1;
           if (bat.energy < cost) {
             setActionHint('Energia insuficiente para emitir Pulso de Sonar.');
@@ -2227,8 +2232,8 @@
       }
 
       function performFly(bat, fromHex, targetHex) {
-        if (bat.energy <= 0 && !state.freeFlightNext) {
-          setActionHint(`${bat.name} está Exausto! Use Descansar ou receba Energia de um aliado.`);
+        if (bat.energy <= 0) {
+          setActionHint(`${bat.name} está Exausto! A única ação disponível é Descansar.`);
           return;
         }
 
@@ -2363,6 +2368,10 @@
         if (state.gameOver) return;
         state.actionMode = null;
         const bat = getActiveBat();
+        if (bat.energy <= 0) {
+          setActionHint(`${bat.name} está Exausto! A única ação disponível é Descansar.`);
+          return;
+        }
         const hex = getHexById(bat.hexId);
 
         // 1. Pegar filhote livre no hexágono
@@ -2439,6 +2448,10 @@
         if (state.gameOver) return;
         state.actionMode = null;
         const bat = getActiveBat();
+        if (bat.energy <= 0) {
+          setActionHint(`${bat.name} está Exausto! A única ação disponível é Descansar.`);
+          return;
+        }
         if (bat.carriedBabies.length === 0) {
           setActionHint('Este morcego não está carregando nenhum Filhote.');
           return;
@@ -2460,6 +2473,10 @@
         if (state.gameOver) return;
         state.actionMode = null;
         const bat = getActiveBat();
+        if (bat.energy <= 0) {
+          setActionHint(`${bat.name} está Exausto! A única ação disponível é Descansar.`);
+          return;
+        }
         const ally = state.bats.find((other) => other.id !== bat.id && other.hexId === bat.hexId);
 
         if (ally) {
@@ -2529,6 +2546,10 @@
         if (state.gameOver) return;
         state.actionMode = null;
         const bat = getActiveBat();
+        if (bat.energy <= 0) {
+          setActionHint(`${bat.name} está Exausto! A única ação disponível é Descansar.`);
+          return;
+        }
 
         const targetBaby = state.babies.find(
           (b) => !b.inShelter && (b.carriedByBatId === bat.id || b.hexId === bat.hexId)
@@ -3371,12 +3392,15 @@
           : '1+ Energia (clique no mapa)';
 
         const disabled = state.gameOver;
-        btnFly.disabled = disabled || (bat.energy <= 0 && !state.freeFlightNext);
-        btnSonar.disabled = disabled || (!state.freeSonarNext && bat.energy < 1);
-        document.getElementById('btn-collect').disabled = disabled;
-        document.getElementById('btn-drop').disabled = disabled || bat.carriedBabies.length === 0;
-        document.getElementById('btn-pass').disabled = disabled;
-        document.getElementById('btn-care').disabled = disabled;
+        const noEnergy = bat.energy <= 0;
+        // Sem energia, a única ação permitida é Descansar (mesmo com Voo Livre / Eco Favorável)
+        btnFly.disabled = disabled || noEnergy;
+        btnSonar.disabled = disabled || (noEnergy && state.sonarFirstHexId === null);
+        // Sem energia, a única ação permitida é Descansar (Encerrar Turno continua disponível)
+        document.getElementById('btn-collect').disabled = disabled || noEnergy;
+        document.getElementById('btn-drop').disabled = disabled || noEnergy || bat.carriedBabies.length === 0;
+        document.getElementById('btn-pass').disabled = disabled || noEnergy;
+        document.getElementById('btn-care').disabled = disabled || noEnergy;
         document.getElementById('btn-rest').disabled = disabled;
         document.getElementById('btn-end-turn').disabled = disabled;
       }

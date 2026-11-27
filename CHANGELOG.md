@@ -7,6 +7,15 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
+### 🔋 Morcego Exausto: só pode Descansar
+Quando um morcego fica com **0 de Energia**, a única ação permitida é **Descansar** (ou Encerrar Turno).
+
+- **Botões desabilitados:** Voar, Pulso de Sonar, Pegar/Coletar, Pousar Filhote, Passar/Apoiar e Cuidar Filhote ficam bloqueados com 0 energia — mesmo com cartas de voo/sonar gratuito (Voo Livre, Eco Favorável).
+- **Tag "EXAUSTO":** aparece em destaque no painel do morcego ativo enquanto a energia estiver zerada.
+- **Proteção dupla:** além dos botões desabilitados, os handlers de cada ação verificam a energia e exibem a dica "Exausto! A única ação disponível é Descansar."
+- **Exceção:** se o morcego estiver no meio de um Pulso de Sonar (1º hexágono já escolhido), o botão de Sonar permanece ativo apenas para concluir o 2º hexágono.
+- **Ajuda:** aviso da regra adicionado no modal de instruções (Estrutura do Turno).
+
 ### 🧭 Novo layout: ações acima do tabuleiro
 A barra de ações foi movida de **abaixo** para **acima** do tabuleiro, encurtando o fluxo "escolher ação → clicar no hexágono".
 
