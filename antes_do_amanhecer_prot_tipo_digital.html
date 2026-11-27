@@ -467,11 +467,18 @@
 
     /* Action Bar */
     .action-panel {
-      margin-top: 12px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
+    }
+
+    .event-banner + .action-panel {
+      margin-bottom: 12px;
+    }
+
+    .board-box + .action-panel {
+      margin-top: 12px;
     }
 
     .active-bat-bar {
@@ -524,14 +531,26 @@
 
     .actions-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
 
+    @media (max-width: 1024px) {
+      .actions-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .btn-act {
-      padding: 10px 10px;
-      font-size: 0.8rem;
+      padding: 8px 6px;
+      font-size: 0.78rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -542,7 +561,7 @@
     }
 
     .btn-act small {
-      font-size: 0.69rem;
+      font-size: 0.66rem;
       font-weight: 500;
       opacity: 0.85;
     }
@@ -1190,26 +1209,7 @@
         </div>
       </div>
 
-      <div class="board-box">
-        <div class="board-topbar">
-          <span><strong>Mapa Hexagonal (16 peças)</strong> — Clique num hexágono para Voar ou usar Sonar</span>
-          <div class="legend-inline">
-            <span class="legend-item"><span class="dot" style="background:#f43f5e"></span>Coruja</span>
-            <span class="legend-item"><span class="dot" style="background:#84cc16"></span>Serpente</span>
-            <span class="legend-item"><span class="dot" style="background:#fbbf24"></span>Filhote</span>
-            <span class="legend-item"><span class="dot" style="background:#10b981"></span>Abrigo</span>
-          </div>
-        </div>
-
-        <div class="svg-wrap">
-          <svg id="hex-board" viewBox="0 0 680 500" aria-label="Tabuleiro Hexagonal de Antes do Amanhecer">
-            <g id="layer-hexes"></g>
-            <g id="layer-tokens"></g>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Painel de Turno e Ações -->
+      <!-- Painel de Turno e Ações (acima do tabuleiro) -->
       <div class="action-panel">
         <div class="active-bat-bar">
           <div class="bat-identity">
@@ -1265,7 +1265,29 @@
             <small>Alimentar ou acalmar</small>
           </button>
         </div>
+      </div>
 
+      <div class="board-box">
+        <div class="board-topbar">
+          <span><strong>Mapa Hexagonal (16 peças)</strong> — Clique num hexágono para Voar ou usar Sonar</span>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="dot" style="background:#f43f5e"></span>Coruja</span>
+            <span class="legend-item"><span class="dot" style="background:#84cc16"></span>Serpente</span>
+            <span class="legend-item"><span class="dot" style="background:#fbbf24"></span>Filhote</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981"></span>Abrigo</span>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="hex-board" viewBox="0 0 680 500" aria-label="Tabuleiro Hexagonal de Antes do Amanhecer">
+            <g id="layer-hexes"></g>
+            <g id="layer-tokens"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Ações de encerramento e dica (abaixo do tabuleiro) -->
+      <div class="action-panel">
         <div class="bottom-actions">
           <button id="btn-rest" type="button" class="btn-rest">
             💤 Descansar (+2 Energia, encerra o turno)

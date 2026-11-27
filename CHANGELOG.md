@@ -7,6 +7,14 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
+### 🧭 Novo layout: ações acima do tabuleiro
+A barra de ações foi movida de **abaixo** para **acima** do tabuleiro, encurtando o fluxo "escolher ação → clicar no hexágono".
+
+- **Acima do mapa:** identidade do morcego ativo (nome, habilidade, Energia, Carga, Ações X/3) + os 6 botões de ação em uma linha horizontal (Voar, Sonar, Pegar/Coletar, Pousar, Passar/Apoiar, Cuidar).
+- **Abaixo do mapa:** apenas 💤 Descansar e 🌙 Encerrar Turno + a dica de ação contextual.
+- **Responsivo:** 6 colunas em telas largas, 3 em tablets e 2 em telas estreitas.
+- Botões levemente compactados para caberem na linha sem quebrar o layout.
+
 ### 🎯 Limite de 3 ações por turno individual
 Cada morcego agora pode realizar **no máximo 3 ações** por turno (qualquer combinação de Voar, Sonar, Pegar/Coletar, Pousar, Passar/Apoiar e Cuidar). Ao usar a 3ª ação, o **turno encerra automaticamente** e a vez passa ao próximo morcego.
 
