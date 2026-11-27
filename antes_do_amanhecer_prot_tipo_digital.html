@@ -1080,7 +1080,7 @@
           <span>🌙 Rodada:</span>
           <strong id="hud-round">1</strong>
         </div>
-        <div class="pill" title="Deck da Noite (16 cartas, 1 a cada 2 rodadas) e Deck do Amanhecer (8 cartas, 1 por rodada após Primeiros Raios)">
+        <div class="pill" title="Deck da Noite (16 cartas, 1 por turno) e Deck do Amanhecer (8 cartas, 1 por turno após Primeiros Raios)">
           <span>🃏 Noite:</span>
           <strong id="hud-deck">16</strong>
           <span id="hud-deck2" class="deck2 hidden"> · Amanhecer: <strong id="hud-deck2-count">8</strong></span>
@@ -1330,7 +1330,7 @@
           </div>
           <div class="tuning-row" style="align-items:flex-start;">
             <span>Compra de Cartas</span>
-            <span style="font-size:0.72rem;color:var(--text-dim);text-align:right;">Deck da Noite: 1 a cada 2 rodadas<br>Deck do Amanhecer: 1 por rodada (após Primeiros Raios)</span>
+            <span style="font-size:0.72rem;color:var(--text-dim);text-align:right;">Deck da Noite: 1 por turno<br>Deck do Amanhecer: 1 por turno (após Primeiros Raios)</span>
           </div>
           <button id="btn-apply-tuning" type="button" class="btn-ghost" style="width:100%;">
             Aplicar Ajustes na Partida Atual
@@ -1382,7 +1382,7 @@
           <li><strong>🤝 Passar / Apoiar (0 ou 1):</strong> no mesmo hexágono de um aliado, transfere filhote, Energia (+1; +2 com Raposa-voadora) ou Alimento.</li>
           <li><strong>💗 Cuidar Filhote (1 Energia ou 1 Alimento):</strong> alimenta o Faminto, acalma o Medroso/Assustado ou conforta o Sonolento.</li>
           <li><strong>😴 Descansar (0):</strong> recupera +2 Energia (até o máximo) e <strong>encerra o turno obrigatoriamente</strong>.</li>
-          <li><strong>⏭️ Encerrar Turno:</strong> compra 1 carta do <strong>Baralho da Noite</strong> e passa a vez.</li>
+          <li><strong>⏭️ Encerrar Turno:</strong> compra 1 carta do <strong>deck ativo</strong> (Noite ou Amanhecer) e passa a vez.</li>
         </ul>
       </div>
 
@@ -1441,11 +1441,11 @@
 
       <div class="help-section">
         <h3>🃏 Dois Baralhos da Noite (24 cartas)</h3>
-        <p>O jogo usa <strong>dois decks</strong>. O <strong>Deck da Noite (16 cartas)</strong> é comprado <strong>1 carta a cada 2 rodadas</strong>. Quando <strong>Primeiros Raios</strong> é comprada, o <strong>Deck do Amanhecer (8 cartas)</strong> entra em jogo e passa a ser comprado <strong>1 carta por rodada</strong>. <strong>O Amanhecer</strong> fica estruturalmente no Deck do Amanhecer — ele nunca aparece cedo e o aviso (Primeiros Raios) sempre vem antes dele.</p>
+        <p>O jogo usa <strong>dois decks</strong>. O <strong>Deck da Noite (16 cartas)</strong> é comprado <strong>1 carta a cada turno</strong> (após a jogada individual de cada morcego). Quando <strong>Primeiros Raios</strong> é comprada, o <strong>Deck do Amanhecer (8 cartas)</strong> entra em jogo e passa a ser comprado <strong>1 carta a cada turno</strong>. <strong>O Amanhecer</strong> fica estruturalmente no Deck do Amanhecer — ele nunca aparece cedo e o aviso (Primeiros Raios) sempre vem antes dele.</p>
         <h4>Deck da Noite (16 cartas)</h4>
         <ul>
           <li><strong>Perigo:</strong> Voo da Coruja / Rasante Silencioso (Coruja em Alerta avança 1) • Emboscada na Copa / Sibilo entre Folhas (Serpente em Alerta ataca).</li>
-          <li><strong>Clima:</strong> Rajada de Vento Noturno (todos fora de santuário perdem 1 Energia) • Névoa Densa (sonar cai para alcance 1 nesta rodada) • Lua Nova (sonar cai para alcance 1 nesta rodada).</li>
+          <li><strong>Clima:</strong> Rajada de Vento Noturno (todos fora de santuário perdem 1 Energia) • Névoa Densa (sonar cai para alcance 1 no próximo turno) • Lua Nova (sonar cai para alcance 1 no próximo turno).</li>
           <li><strong>Relógio:</strong> Primeiros Raios (alerta de amanhecer iminente — ativa o Deck do Amanhecer).</li>
           <li><strong>Floresta:</strong> Lua Cheia Reveladora (revela 1 hexágono aleatório).</li>
           <li><strong>Alívio / Cooperação:</strong> Nuvem de Mariposas (todos +1 Energia) • Brisa Morna (morcego com menos Energia +2) • Eco Favorável (próximo sonar custa 0) • Voo Livre (próximo voo custa 0).</li>
@@ -1627,9 +1627,9 @@
 
       // Sistema de 2 decks (24 cartas no total).
       // Deck 1 "Noite" (16): eventos da noite + Lua Nova + Primeiros Raios (aviso).
-      //   Comprado 1 carta a cada 2 rodadas.
+      //   Comprado 1 carta a cada turno (após a jogada individual de cada morcego).
       // Deck 2 "Amanhecer" (8): eventos finais + O Amanhecer.
-      //   Ativado quando Primeiros Raios é comprada; comprado 1 carta a cada rodada.
+      //   Ativado quando Primeiros Raios é comprada; comprado 1 carta a cada turno.
       // O Amanhecer fica estruturalmente no Deck 2, garantindo que nunca apareça
       // cedo e que o aviso (Primeiros Raios) sempre venha antes dele.
       const DECK_NOITE_TEMPLATE = [
@@ -1688,10 +1688,9 @@
         babies: [],
         owl: { hexId: null, alert: false },
         serpent: { hexId: null, alert: false },
-        deckNoite: [],       // Deck 1 (16 cartas) — 1 carta a cada 2 rodadas
-        deckAmanhecer: [],   // Deck 2 (8 cartas) — 1 carta a cada rodada, após Primeiros Raios
+        deckNoite: [],       // Deck 1 (16 cartas) — 1 carta a cada turno
+        deckAmanhecer: [],   // Deck 2 (8 cartas) — 1 carta a cada turno, após Primeiros Raios
         activeDeck: 'noite', // 'noite' | 'amanhecer'
-        turnsSinceDraw: 0,   // rodadas desde a última compra do deck ativo
         logs: [],
         stats: {
           energySpent: 0,
@@ -1969,12 +1968,11 @@
         state.serpent = { hexId: serpStart.id, alert: false };
 
         // Preparar os dois decks da noite (24 cartas no total)
-        // Deck 1 "Noite" (16): 1 carta a cada 2 turnos
+        // Deck 1 "Noite" (16): 1 carta a cada turno
         // Deck 2 "Amanhecer" (8): 1 carta a cada turno, ativado por Primeiros Raios
         state.deckNoite = shuffle(DECK_NOITE_TEMPLATE.map((c) => ({ ...c })));
         state.deckAmanhecer = shuffle(DECK_AMANHECER_TEMPLATE.map((c) => ({ ...c })));
         state.activeDeck = 'noite';
-        state.turnsSinceDraw = 0;
 
         setEventBanner(
           'info',
@@ -2557,22 +2555,17 @@
         state.turnIndex = (state.turnIndex + 1) % state.bats.length;
         if (state.turnIndex === 0) {
           state.round += 1;
-          // Limpa efeitos de rodada anterior (Névoa/Lua Nova) ANTES de comprar a carta nova,
-          // para que uma carta de névoa comprada agora valha na rodada seguinte.
-          state.fogActive = false;
-          // Fim de rodada: incrementa o contador de compra de cartas
-          state.turnsSinceDraw += 1;
-          const drawThreshold = state.activeDeck === 'noite' ? 2 : 1;
-          if (state.turnsSinceDraw >= drawThreshold) {
-            state.turnsSinceDraw = 0;
-            drawNightCard();
-            if (state.gameOver) {
-              renderAll();
-              return;
-            }
-            showCardReveal();
-          }
         }
+        // Limpa efeitos de névoa (Névoa/Lua Nova) ANTES de comprar a carta nova,
+        // para que uma carta de névoa comprada agora valha no turno do próximo morcego.
+        state.fogActive = false;
+        // Compra 1 carta do deck ativo após CADA turno individual
+        drawNightCard();
+        if (state.gameOver) {
+          renderAll();
+          return;
+        }
+        showCardReveal();
 
         const nextBat = getActiveBat();
         const nextHex = getHexById(nextBat.hexId);
@@ -2656,7 +2649,7 @@
           }
           case 'dense_fog': {
             state.fogActive = true;
-            setEventBanner('warn', card.badge, card.title, 'A neblina abafa o som: alcance do Pulso de Sonar reduzido para 1 nesta rodada.');
+            setEventBanner('warn', card.badge, card.title, 'A neblina abafa o som: alcance do Pulso de Sonar reduzido para 1 no próximo turno.');
             addLog(`🌙 Carta "${card.title}": Alcance do Sonar limitado a 1 hexágono.`, 'warn');
             break;
           }
@@ -2722,17 +2715,16 @@
           case 'first_rays': {
             state.firstRaysSeen = true;
             state.activeDeck = 'amanhecer';
-            state.turnsSinceDraw = 0;
             document.getElementById('hud-dawn-pill').classList.remove('hidden');
             document.getElementById('dawn-tint').classList.add('active');
-            setEventBanner('warn', card.badge, card.title, 'O horizonte começa a clarear! O Amanhecer está muito próximo. A partir de agora, uma carta nova é comprada a cada rodada!');
-            addLog(`🌅 Carta "${card.title}": Aviso final! O Deck do Amanhecer (8 cartas) entra em jogo — 1 carta por rodada.`, 'warn');
+            setEventBanner('warn', card.badge, card.title, 'O horizonte começa a clarear! O Amanhecer está muito próximo. O Deck do Amanhecer (8 cartas) entra em jogo!');
+            addLog(`🌅 Carta "${card.title}": Aviso final! O Deck do Amanhecer (8 cartas) entra em jogo.`, 'warn');
             break;
           }
           case 'new_moon': {
             state.fogActive = true;
-            setEventBanner('warn', card.badge, card.title, 'A lua nova escurece a floresta: alcance do Pulso de Sonar reduzido para 1 nesta rodada.');
-            addLog(`🌙 Carta "${card.title}": Lua Nova — Sonar limitado a 1 hexágono nesta rodada.`, 'warn');
+            setEventBanner('warn', card.badge, card.title, 'A lua nova escurece a floresta: alcance do Pulso de Sonar reduzido para 1 no próximo turno.');
+            addLog(`🌙 Carta "${card.title}": Lua Nova — Sonar limitado a 1 hexágono no próximo turno.`, 'warn');
             break;
           }
           case 'wind_cut': {
@@ -3492,7 +3484,6 @@
           deckNoite: state.deckNoite,
           deckAmanhecer: state.deckAmanhecer,
           activeDeck: state.activeDeck,
-          turnsSinceDraw: state.turnsSinceDraw,
           doubleEchoNext: state.doubleEchoNext,
           logs: state.logs,
           stats: state.stats
@@ -3546,7 +3537,6 @@
             state.deckNoite = s.deckNoite;
             state.deckAmanhecer = s.deckAmanhecer;
             state.activeDeck = s.activeDeck || 'noite';
-            state.turnsSinceDraw = s.turnsSinceDraw || 0;
             state.doubleEchoNext = s.doubleEchoNext || false;
           } else if (Array.isArray(s.deck)) {
             // Save antigo: reconstrói os dois decks a partir do deck único
@@ -3555,13 +3545,11 @@
             state.deckNoite = s.deck.slice(0, raysIdx === -1 ? s.deck.length : raysIdx + 1);
             state.deckAmanhecer = s.deck.slice(raysIdx === -1 ? s.deck.length : raysIdx + 1, dawnIdx === -1 ? s.deck.length : dawnIdx);
             state.activeDeck = state.firstRaysSeen ? 'amanhecer' : 'noite';
-            state.turnsSinceDraw = 0;
             state.doubleEchoNext = false;
           } else {
             state.deckNoite = shuffle(DECK_NOITE_TEMPLATE.map((c) => ({ ...c })));
             state.deckAmanhecer = shuffle(DECK_AMANHECER_TEMPLATE.map((c) => ({ ...c })));
             state.activeDeck = 'noite';
-            state.turnsSinceDraw = 0;
             state.doubleEchoNext = false;
           }
           state.logs = s.logs || [];

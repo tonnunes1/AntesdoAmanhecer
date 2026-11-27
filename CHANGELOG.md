@@ -7,6 +7,15 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ## [Não versionado] — 2026-11-28
 
+### 🃏 Compra de carta após cada jogada individual
+A carta do deck ativo agora é comprada **após CADA turno individual** (a jogada de cada morcego), em vez de no fim da rodada com intervalo.
+
+- **Ritmo novo:** 1 carta a cada turno, para os **dois decks** (Noite e Amanhecer), sem intervalo entre compras.
+- **Antes:** Deck da Noite comprava 1 carta a cada 2 rodadas; Deck do Amanhecer, 1 a cada rodada.
+- **Névoa/Lua Nova:** o efeito de névoa agora dura **1 turno** (é limpo antes da compra, então uma carta de névoa comprada vale no turno do próximo morcego). Textos das cartas e do modal atualizados ("no próximo turno").
+- **Removido** o contador `turnsSinceDraw`/limiar de compra (estado, save/load e textos de HUD/modal "Como Jogar" atualizados para "1 por turno").
+- **Botão** "🌙 Encerrar Turno & Comprar Carta da Noite" agora descreve exatamente o que acontece a cada turno.
+
 ### 📡 Sonar do Morcego-orelhudo: escolha dos 2 hexágonos
 O **Morcego-orelhudo** agora **escolhe quais os dois hexágonos** seu Pulso de Sonar revela, em vez de revelar automaticamente o alvo + o primeiro vizinho não revelado.
 
@@ -22,7 +31,7 @@ O **Morcego-orelhudo** agora **escolhe quais os dois hexágonos** seu Pulso de S
 ## [Não versionado] — 2026-11-27
 
 ### 😴 Regra do Descanso
-- **Descansar agora encerra o turno obrigatoriamente.** Ao usar a ação 💤 Descansar (+2 Energia), o turno do morcego termina na hora e a vez passa ao próximo morcego (com a compra de carta da Noite no fim da rodada, como de costume).
+- **Descansar agora encerra o turno obrigatoriamente.** Ao usar a ação 💤 Descansar (+2 Energia), o turno do morcego termina na hora e a vez passa ao próximo morcego (com a compra de carta do deck ativo após o turno, como de costume).
 - **Rótulo do botão** atualizado para deixar a regra explícita: "💤 Descansar (+2 Energia, encerra o turno)".
 - **Modal "Como Jogar":** a descrição da ação de Descansar agora menciona que encerra o turno obrigatoriamente.
 
