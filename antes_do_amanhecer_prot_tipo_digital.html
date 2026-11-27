@@ -992,6 +992,21 @@
       letter-spacing: 0.05em;
     }
 
+    .chronicle-entry {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(10, 14, 26, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .chronicle-entry.info { border-left: 3px solid #38bdf8; }
+    .chronicle-entry.good { border-left: 3px solid #22c55e; }
+    .chronicle-entry.warn { border-left: 3px solid #f59e0b; }
+    .chronicle-entry.danger { border-left: 3px solid #ef4444; }
+
     /* Toast de aviso (necessidade atendida, etc.) */
     .toast-stack {
       position: fixed;
@@ -1570,6 +1585,7 @@
       <div id="card-reveal-icon" class="card-reveal-icon">🌙</div>
       <h2 id="card-reveal-title" class="card-reveal-title">Carta da Noite</h2>
       <p id="card-reveal-desc" class="card-reveal-desc"></p>
+      <div id="chronicle-entry" class="chronicle-entry" style="display:none;"></div>
       <div class="card-reveal-hint">Clique para continuar</div>
     </div>
   </div>
@@ -1936,6 +1952,11 @@
         if (state.logs.length > 40) state.logs.pop();
       }
 
+      // Marca todas as entradas atuais como "vistas" (não entram na sequência de crônicas)
+      function markLogSeen() {
+        state.logs.forEach((l) => { l.seen = true; });
+      }
+
       // Registra uma ação gasta no turno atual. Ao atingir o limite (3),
       // o turno termina automaticamente. Descansar NÃO consome ação.
       function useAction() {
@@ -1946,6 +1967,8 @@
           handleEndTurn();
         } else {
           renderAll();
+          showChronicleQueue(false);
+          markLogSeen();
         }
       }
 
@@ -2719,7 +2742,6 @@
           renderAll();
           return;
         }
-        showCardReveal();
 
         const nextBat = getActiveBat();
         const nextHex = getHexById(nextBat.hexId);
@@ -2730,6 +2752,12 @@
 
         checkVictoryConditions();
         renderAll();
+        if (state.gameOver) {
+          markLogSeen();
+          return;
+        }
+        showChronicleQueue(true);
+        markLogSeen();
         setActionHint(`Turno de ${nextBat.name}. Escolha sua ação!`);
       }
 
@@ -3134,21 +3162,63 @@
         info: { icon: '🌙', accent: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)' }
       };
 
+      let chronicleQueue = [];
+
+      // Monta a sequência: carta comprada (apenas no fim do turno) + novas entradas do diário
+      function showChronicleQueue(includeCard) {
+        const newLogs = state.logs.filter((l) => !l.seen);
+        chronicleQueue = (includeCard ? [{ type: 'card' }] : []).concat(newLogs.map((l) => ({ type: 'log', entry: l })));
+        if (chronicleQueue.length === 0) return;
+        showCardReveal();
+      }
+
       function showCardReveal() {
-        const b = lastBanner;
-        const style = CARD_REVEAL_STYLE[b.kind] || CARD_REVEAL_STYLE.info;
         const overlay = document.getElementById('card-reveal');
         const inner = overlay.querySelector('.card-reveal-inner');
-        inner.style.setProperty('--card-accent', style.accent);
-        inner.style.setProperty('--card-glow', style.glow);
-        document.getElementById('card-reveal-badge').textContent = b.badge || 'Baralho da Noite';
-        document.getElementById('card-reveal-icon').textContent = style.icon;
-        document.getElementById('card-reveal-title').textContent = b.title;
-        document.getElementById('card-reveal-desc').textContent = b.desc;
+        const hint = overlay.querySelector('.card-reveal-hint');
+        const entryEl = document.getElementById('chronicle-entry');
+        const descEl = document.getElementById('card-reveal-desc');
+        const slide = chronicleQueue[0];
+        if (slide && slide.type === 'log') {
+          // Slide de crônica: mostra a entrada do diário em destaque
+          const style = CARD_REVEAL_STYLE[slide.entry.kind] || CARD_REVEAL_STYLE.info;
+          inner.style.setProperty('--card-accent', style.accent);
+          inner.style.setProperty('--card-glow', style.glow);
+          document.getElementById('card-reveal-badge').textContent = `Rodada ${slide.entry.round}`;
+          document.getElementById('card-reveal-icon').textContent = style.icon;
+          document.getElementById('card-reveal-title').textContent = 'Crônica da Noite';
+          descEl.style.display = 'none';
+          entryEl.textContent = slide.entry.text;
+          entryEl.className = `chronicle-entry ${slide.entry.kind}`;
+          entryEl.style.display = 'block';
+        } else {
+          // Slide da carta da noite
+          const b = lastBanner;
+          const style = CARD_REVEAL_STYLE[b.kind] || CARD_REVEAL_STYLE.info;
+          inner.style.setProperty('--card-accent', style.accent);
+          inner.style.setProperty('--card-glow', style.glow);
+          document.getElementById('card-reveal-badge').textContent = b.badge || 'Baralho da Noite';
+          document.getElementById('card-reveal-icon').textContent = style.icon;
+          document.getElementById('card-reveal-title').textContent = b.title;
+          descEl.textContent = b.desc;
+          descEl.style.display = '';
+          entryEl.style.display = 'none';
+        }
+        hint.textContent = chronicleQueue.length > 1 ? 'Clique para a próxima' : 'Clique para retornar ao jogo';
+        // Reanima o pop a cada slide
+        inner.style.animation = 'none';
+        void inner.offsetWidth;
+        inner.style.animation = '';
         overlay.classList.add('open');
       }
 
       function hideCardReveal() {
+        if (chronicleQueue.length > 1) {
+          chronicleQueue.shift();
+          showCardReveal();
+          return;
+        }
+        chronicleQueue = [];
         document.getElementById('card-reveal').classList.remove('open');
       }
 
@@ -3756,6 +3826,7 @@
           document.getElementById('hud-dawn-pill').classList.toggle('hidden', !state.firstRaysSeen);
 
           addLog('📂 Partida carregada. Boa continuação!', 'good');
+          markLogSeen();
           setActionHint(`Partida carregada — Rodada ${state.round}, turno de ${getActiveBat().name}.`);
           sfx.good();
           renderAll();
