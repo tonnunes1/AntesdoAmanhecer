@@ -5,6 +5,47 @@ Todas as mudanças abaixo foram aplicadas e validadas (sintaxe JS + smoke test n
 
 ---
 
+## [Não versionado] — 2026-11-27
+
+### 🕳️ Caverna vira o destino final (Colônia = partida segura)
+Redesign da jornada: a colônia agora **desperta na Colônia** (santuário de partida) e precisa **chegar à Caverna antes do amanhecer** — a caverna fica no **final**, não no começo.
+
+- **Colônia (🏠):** novo tipo de hexágono de partida (antes "Caverna Inicial" 🕳️). Santuário seguro: predadores não entram e dá **+1 Energia no início do turno**. Sempre revelado, no hexágono inicial.
+- **Caverna (🕳️):** novo destino final (antes "Abrigo Seguro" 🏔️). Santuário seguro que **inicia oculto** — só aparece quando revelado por Sonar ou por cartas. Posicionada no hexágono mais distante da partida (distância axial ≥ 3).
+- **Vitória:** todos os morcegos + todos os filhotes (com necessidades atendidas) na Caverna; filhotes são acolhidos automaticamente quando o carregador/filhote está na Caverna com a necessidade atendida.
+- **Lógica atualizada:** energia de início de turno, exclusões de cartas (Tempestade não nasce em santuário), verificação de santuário (`colony` ou `cave`), busca da caverna para vitória e textos de log.
+- **Textos:** ~28 pontos atualizados (tela inicial, meta da partida, banner de início, legenda do mapa, modal "Como Jogar", modais de vitória/derrota, HUD e status dos filhotes).
+- **Migração de saves:** saves antigos com os tipos `start_cave`/`safe_shelter` são renomeados automaticamente para `colony`/`cave` ao carregar.
+
+### 📖 Instruções atualizadas para a nova jornada
+- **🎯 Objetivo (Como Jogar):** agora explica a jornada completa — a colônia desperta na Colônia (santuário de partida) e precisa atravessar a floresta escura até a Caverna, que começa oculta e só aparece quando revelada por Sonar ou por cartas.
+- **📖 Regras Rápidas:** novos itens no topo da lista explicando **Colônia (🏠)** (santuário de partida, +1 Energia, predadores não entram) e **Caverna (🕳️)** (santuário-destino, inicia oculto, revele com Sonar).
+
+### 🔍 Zoom e pan no mapa (celular)
+O tabuleiro agora pode ser **ampliado e movido** na tela, para jogar confortavelmente no celular.
+
+- **Pinch-to-zoom:** dois dedos para dar zoom (com centro no ponto do gesto); **arrastar** com um dedo para mover o mapa.
+- **Botões de zoom:** ➕ / ➖ / ↺ (reset) + indicador de porcentagem, sobre o tabuleiro.
+- **Tela cheia do mapa:** botão de expandir abre o tabuleiro em overlay de tela cheia com os mesmos controles de zoom (fecha pelo botão ou `Esc`).
+- **Limites:** zoom de 50% a 400%.
+- **Correção de bug (tap vs. arrasto):** o `setPointerCapture` roubava o clique do hexágono — agora o capture só é ativado após movimento > 8px (ou imediatamente no pinch), e cliques após um arrasto real são suprimidos. Tap revela, arrasto só move.
+
+### 📱 HUD em menu lateral deslizante
+A barra superior (Rodada, Noite, Filhotes, Alimento, Salvar, Carregar, Como Jogar, Nova Partida) saiu da tela principal e ficou em um **menu lateral que desliza da esquerda**.
+
+- **Botão ☰** no canto **esquerdo** do cabeçalho abre o menu; fecha pelo ✕, clicando fora (backdrop), `Esc` ou "Nova Partida".
+- **Layout:** pills empilhadas verticalmente + botões em largura total; largura `min(330px, 88vw)`.
+- **Todos os ids originais preservados** — o JS de HUD, salvar/carregar e ajuda continua funcionando sem alterações.
+- O botão ☰ só aparece durante a partida (oculto na tela inicial).
+
+### 🐞 Correção: PWA instalada nunca recebia atualizações
+O service worker usava cache-first com **nome de cache fixo**, então o app instalado no celular continuava servindo a versão antiga para sempre.
+
+- **Regra nova:** incrementar o sufixo `-vN` do `CACHE_NAME` no `sw.js` a **cada publicação** (v2 → v3 → v4 → v5). O handler `activate` já remove os caches antigos automaticamente.
+- Com o próximo acesso, o app instalado baixa o novo service worker, limpa o cache antigo e mostra a versão atual.
+
+---
+
 ## [Não versionado] — 2026-11-28
 
 ### 📱 Versão PWA (instalável no Android)
