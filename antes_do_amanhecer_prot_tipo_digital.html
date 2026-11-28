@@ -87,7 +87,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 10px;
     }
 
@@ -163,6 +163,95 @@
     .btn-ghost:hover:not(:disabled) {
       background: var(--bg-card-hover);
       border-color: #475569;
+    }
+
+    /* Menu lateral (HUD) */
+    .hud-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .hud-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      z-index: 109;
+    }
+
+    .hud-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(330px, 88vw);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      z-index: 110;
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-drawer.open {
+      transform: translateX(0);
+    }
+
+    .hud-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hud-drawer-head h2 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .hud-drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud-drawer-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-drawer-body .hud-pills {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hud-drawer-body .pill {
+      justify-content: space-between;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .hud-drawer-body .btn-ghost {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      text-align: left;
     }
 
     /* Setup Screen */
@@ -455,6 +544,22 @@
       justify-content: center;
       align-items: center;
       overflow: hidden;
+      position: relative;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .svg-wrap:active {
+      cursor: grabbing;
+    }
+
+    .board-panzoom {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: 0 0;
+      will-change: transform;
     }
 
     svg#hex-board {
@@ -463,6 +568,111 @@
       height: auto;
       display: block;
       user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Controles de zoom do mapa (flutuantes) */
+    .map-zoom-controls {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      z-index: 5;
+    }
+
+    .map-zoom-controls button {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .map-zoom-controls button:hover {
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .map-zoom-controls button:active {
+      transform: scale(0.94);
+    }
+
+    #map-zoom-pct {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 4px;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    /* Mapa em tela cheia */
+    .map-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #05070d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-fullscreen-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .btn-map-close {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-map-close:hover {
+      background: #334155;
+    }
+
+    #board-viewport-fs {
+      flex: 1;
+      width: 100%;
+      display: block;
+    }
+
+    #board-viewport-fs .board-panzoom {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #board-viewport-fs .board-panzoom svg {
+      width: 100%;
+      height: 100%;
+      max-width: none;
     }
 
     .hex-group {
@@ -1181,6 +1391,7 @@
 
   <header>
     <div class="header-inner">
+      <button id="btn-hud-toggle" type="button" class="btn-ghost hud-toggle hidden" aria-label="Abrir menu da partida" title="Menu da partida">☰</button>
       <div class="brand">
         <div class="brand-icon">🦇</div>
         <div>
@@ -1188,8 +1399,18 @@
           <p>Protótipo Cooperativo • Tabuleiro &amp; Ecolocalização</p>
         </div>
       </div>
+    </div>
+  </header>
 
-      <div id="hud-bar" class="hud-pills hidden">
+  <!-- MENU LATERAL DA PARTIDA (HUD) -->
+  <div id="hud-drawer-backdrop" class="hud-drawer-backdrop hidden"></div>
+  <aside id="hud-drawer" class="hud-drawer" aria-label="Menu da partida">
+    <div class="hud-drawer-head">
+      <h2>🦇 Menu da Partida</h2>
+      <button id="btn-hud-close" type="button" class="btn-ghost hud-drawer-close" aria-label="Fechar menu">✕</button>
+    </div>
+    <div class="hud-drawer-body">
+      <div id="hud-bar" class="hud-pills">
         <div class="pill">
           <span>🌙 Rodada:</span>
           <strong id="hud-round">1</strong>
@@ -1216,7 +1437,7 @@
         <button id="btn-back-setup" type="button" class="btn-ghost">↻ Nova Partida</button>
       </div>
     </div>
-  </header>
+  </aside>
 
   <!-- TELA INICIAL / CONFIGURAÇÃO -->
   <main id="setup-screen" class="setup-wrapper">
@@ -1373,11 +1594,20 @@
           </div>
         </div>
 
-        <div class="svg-wrap">
-          <svg id="hex-board" viewBox="0 0 680 500" aria-label="Tabuleiro Hexagonal de Antes do Amanhecer">
-            <g id="layer-hexes"></g>
-            <g id="layer-tokens"></g>
-          </svg>
+        <div class="svg-wrap" id="board-viewport">
+          <div class="board-panzoom" id="board-panzoom">
+            <svg id="hex-board" viewBox="0 0 680 500" aria-label="Tabuleiro Hexagonal de Antes do Amanhecer">
+              <g id="layer-hexes"></g>
+              <g id="layer-tokens"></g>
+            </svg>
+          </div>
+          <div class="map-zoom-controls">
+            <button id="btn-zoom-in" type="button" title="Aproximar" aria-label="Aproximar mapa">+</button>
+            <button id="btn-zoom-out" type="button" title="Afastar" aria-label="Afastar mapa">−</button>
+            <button id="btn-zoom-reset" type="button" title="Restaurar zoom" aria-label="Restaurar zoom do mapa">↺</button>
+            <button id="btn-map-fullscreen" type="button" title="Tela cheia" aria-label="Abrir mapa em tela cheia">⛶</button>
+            <span id="map-zoom-pct" aria-hidden="true">100%</span>
+          </div>
         </div>
       </div>
 
@@ -1610,6 +1840,28 @@
 
   <!-- Toasts de aviso (necessidade atendida, etc.) -->
   <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- Mapa em tela cheia -->
+  <div id="map-fullscreen" class="map-fullscreen hidden">
+    <div class="map-fullscreen-bar">
+      <span>🗺️ Mapa da Colônia — arraste para mover, use os botões ou dois dedos para zoom</span>
+      <button id="btn-map-close" type="button" class="btn-map-close">✕ Fechar</button>
+    </div>
+    <div class="svg-wrap" id="board-viewport-fs">
+      <div class="board-panzoom" id="board-panzoom-fs">
+        <svg id="hex-board-fs" viewBox="0 0 680 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa hexagonal da colônia em tela cheia">
+          <g id="layer-hexes-fs"></g>
+          <g id="layer-tokens-fs"></g>
+        </svg>
+      </div>
+      <div class="map-zoom-controls">
+        <button id="btn-zoom-in-fs" type="button" title="Aproximar" aria-label="Aproximar mapa">+</button>
+        <button id="btn-zoom-out-fs" type="button" title="Afastar" aria-label="Afastar mapa">−</button>
+        <button id="btn-zoom-reset-fs" type="button" title="Restaurar zoom" aria-label="Restaurar zoom do mapa">↺</button>
+        <span id="map-zoom-pct-fs" aria-hidden="true">100%</span>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -2140,7 +2392,7 @@
 
         document.getElementById('setup-screen').classList.add('hidden');
         document.getElementById('game-screen').classList.remove('hidden');
-        document.getElementById('hud-bar').classList.remove('hidden');
+        document.getElementById('btn-hud-toggle').classList.remove('hidden');
         document.getElementById('result-modal').classList.remove('open');
         document.getElementById('dawn-tint').classList.remove('active');
 
@@ -3312,8 +3564,13 @@
       }
 
       function renderBoard() {
-        const hexLayer = document.getElementById('layer-hexes');
-        const tokenLayer = document.getElementById('layer-tokens');
+        renderBoardTo('layer-hexes', 'layer-tokens');
+        renderBoardTo('layer-hexes-fs', 'layer-tokens-fs');
+      }
+
+      function renderBoardTo(hexLayerId, tokenLayerId) {
+        const hexLayer = document.getElementById(hexLayerId);
+        const tokenLayer = document.getElementById(tokenLayerId);
         hexLayer.innerHTML = '';
         tokenLayer.innerHTML = '';
 
@@ -3834,7 +4091,7 @@
 
           document.getElementById('setup-screen').classList.add('hidden');
           document.getElementById('game-screen').classList.remove('hidden');
-          document.getElementById('hud-bar').classList.remove('hidden');
+          document.getElementById('btn-hud-toggle').classList.remove('hidden');
           document.getElementById('result-modal').classList.remove('open');
           document.getElementById('dawn-tint').classList.toggle('active', state.firstRaysSeen);
           document.getElementById('hud-dawn-pill').classList.toggle('hidden', !state.firstRaysSeen);
@@ -3891,10 +4148,29 @@
         document.getElementById('btn-modal-restart').addEventListener('click', initGame);
 
         document.getElementById('btn-back-setup').addEventListener('click', () => {
+          closeHudDrawer();
           document.getElementById('game-screen').classList.add('hidden');
-          document.getElementById('hud-bar').classList.add('hidden');
+          document.getElementById('btn-hud-toggle').classList.add('hidden');
           document.getElementById('setup-screen').classList.remove('hidden');
           document.getElementById('dawn-tint').classList.remove('active');
+        });
+
+        // Menu lateral (HUD)
+        const hudDrawer = document.getElementById('hud-drawer');
+        const hudBackdrop = document.getElementById('hud-drawer-backdrop');
+        const openHudDrawer = () => {
+          hudDrawer.classList.add('open');
+          hudBackdrop.classList.remove('hidden');
+        };
+        const closeHudDrawer = () => {
+          hudDrawer.classList.remove('open');
+          hudBackdrop.classList.add('hidden');
+        };
+        document.getElementById('btn-hud-toggle').addEventListener('click', openHudDrawer);
+        document.getElementById('btn-hud-close').addEventListener('click', closeHudDrawer);
+        hudBackdrop.addEventListener('click', closeHudDrawer);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && hudDrawer.classList.contains('open')) closeHudDrawer();
         });
 
         document.getElementById('btn-save-game').addEventListener('click', saveGame);
@@ -3995,6 +4271,201 @@
         });
       }
 
+      // =========================================================
+      // ZOOM E PANORAMA DO MAPA (pinch, arraste, botões, tela cheia)
+      // =========================================================
+      const ZOOM_MIN = 0.5;
+      const ZOOM_MAX = 4;
+      const TAP_THRESHOLD = 8;
+
+      const mapZoom = {
+        main: { scale: 1, tx: 0, ty: 0 },
+        fs: { scale: 1, tx: 0, ty: 0 }
+      };
+
+      function getZoomViewports() {
+        return [
+          {
+            key: 'main',
+            viewport: document.getElementById('board-viewport'),
+            panzoom: document.getElementById('board-panzoom'),
+            pct: document.getElementById('map-zoom-pct')
+          },
+          {
+            key: 'fs',
+            viewport: document.getElementById('board-viewport-fs'),
+            panzoom: document.getElementById('board-panzoom-fs'),
+            pct: document.getElementById('map-zoom-pct-fs')
+          }
+        ];
+      }
+
+      function applyMapTransform(key) {
+        const t = mapZoom[key];
+        const vp = getZoomViewports().find((v) => v.key === key);
+        if (!vp || !vp.panzoom) return;
+        vp.panzoom.style.transform = `translate(${t.tx}px, ${t.ty}px) scale(${t.scale})`;
+        if (vp.pct) vp.pct.textContent = Math.round(t.scale * 100) + '%';
+      }
+
+      function zoomMapAt(key, factor, px, py) {
+        const t = mapZoom[key];
+        const newScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, t.scale * factor));
+        const ratio = newScale / t.scale;
+        t.tx = px - (px - t.tx) * ratio;
+        t.ty = py - (py - t.ty) * ratio;
+        t.scale = newScale;
+        applyMapTransform(key);
+      }
+
+      function bindMapPanZoom(key) {
+        const vp = getZoomViewports().find((v) => v.key === key);
+        if (!vp || !vp.viewport) return;
+        const pointers = new Map();
+        const captured = new Set();
+        let moved = 0;
+        let suppressClick = false;
+        let lastMid = null;
+        let lastDist = 0;
+
+        const capture = (e) => {
+          if (captured.has(e.pointerId)) return;
+          try { vp.viewport.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+          captured.add(e.pointerId);
+        };
+
+        vp.viewport.addEventListener('pointerdown', (e) => {
+          // Não inicia arraste quando o toque começa nos botões de zoom
+          if (e.target.closest('.map-zoom-controls')) return;
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) moved = 0;
+          if (pointers.size === 2) {
+            // Pinch nunca é um tap: captura imediatamente
+            capture(e);
+            const pts = [...pointers.values()];
+            lastMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+            lastDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          }
+        });
+
+        vp.viewport.addEventListener('pointermove', (e) => {
+          if (!pointers.has(e.pointerId)) return;
+          const prev = pointers.get(e.pointerId);
+          const cur = { x: e.clientX, y: e.clientY };
+          pointers.set(e.pointerId, cur);
+
+          if (pointers.size === 1) {
+            const dx = cur.x - prev.x;
+            const dy = cur.y - prev.y;
+            moved += Math.abs(dx) + Math.abs(dy);
+            // Só captura após movimento real: um tap simples continua chegando ao hexágono
+            if (moved > TAP_THRESHOLD) capture(e);
+            mapZoom[key].tx += dx;
+            mapZoom[key].ty += dy;
+            applyMapTransform(key);
+          } else if (pointers.size === 2) {
+            const pts = [...pointers.values()];
+            const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (lastMid) {
+              mapZoom[key].tx += mid.x - lastMid.x;
+              mapZoom[key].ty += mid.y - lastMid.y;
+            }
+            if (lastDist > 0 && dist > 0) {
+              const rect = vp.viewport.getBoundingClientRect();
+              zoomMapAt(key, dist / lastDist, mid.x - rect.left, mid.y - rect.top);
+            }
+            lastMid = mid;
+            lastDist = dist;
+            moved += 10; // pinch conta como movimento (suprime clique)
+          }
+        });
+
+        const endPointer = (e) => {
+          if (!pointers.has(e.pointerId)) return;
+          pointers.delete(e.pointerId);
+          captured.delete(e.pointerId);
+          if (pointers.size < 2) {
+            lastMid = null;
+            lastDist = 0;
+          }
+          if (pointers.size === 0 && moved > TAP_THRESHOLD) {
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 0);
+          }
+        };
+        vp.viewport.addEventListener('pointerup', endPointer);
+        vp.viewport.addEventListener('pointercancel', endPointer);
+
+        // Suprime o clique no hexágono quando houve arraste/pinch
+        vp.viewport.addEventListener('click', (e) => {
+          if (suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClick = false;
+          }
+        }, true);
+
+        // Zoom com a roda do mouse (desktop)
+        vp.viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = vp.viewport.getBoundingClientRect();
+          const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+          zoomMapAt(key, factor, e.clientX - rect.left, e.clientY - rect.top);
+        }, { passive: false });
+      }
+
+      function bindMapZoomButtons() {
+        const wire = (inId, outId, resetId, key) => {
+          const vp = getZoomViewports().find((v) => v.key === key);
+          const center = () => {
+            const rect = vp.viewport.getBoundingClientRect();
+            return { x: rect.width / 2, y: rect.height / 2 };
+          };
+          document.getElementById(inId).addEventListener('click', () => {
+            const c = center();
+            zoomMapAt(key, 1.25, c.x, c.y);
+          });
+          document.getElementById(outId).addEventListener('click', () => {
+            const c = center();
+            zoomMapAt(key, 1 / 1.25, c.x, c.y);
+          });
+          document.getElementById(resetId).addEventListener('click', () => {
+            mapZoom[key] = { scale: 1, tx: 0, ty: 0 };
+            applyMapTransform(key);
+          });
+        };
+        wire('btn-zoom-in', 'btn-zoom-out', 'btn-zoom-reset', 'main');
+        wire('btn-zoom-in-fs', 'btn-zoom-out-fs', 'btn-zoom-reset-fs', 'fs');
+      }
+
+      function bindMapFullscreen() {
+        const overlay = document.getElementById('map-fullscreen');
+        document.getElementById('btn-map-fullscreen').addEventListener('click', () => {
+          // Mantém o mesmo enquadramento do mapa principal
+          mapZoom.fs = { scale: mapZoom.main.scale, tx: mapZoom.main.tx, ty: mapZoom.main.ty };
+          applyMapTransform('fs');
+          overlay.classList.remove('hidden');
+        });
+        document.getElementById('btn-map-close').addEventListener('click', () => {
+          overlay.classList.add('hidden');
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+            overlay.classList.add('hidden');
+          }
+        });
+      }
+
+      function initMapZoom() {
+        bindMapPanZoom('main');
+        bindMapPanZoom('fs');
+        bindMapZoomButtons();
+        bindMapFullscreen();
+        applyMapTransform('main');
+        applyMapTransform('fs');
+      }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
           renderSpeciesSelector();
@@ -4002,6 +4473,7 @@
           updateGoalBox();
           refreshContinueButton();
           injectBabyBatIcons();
+          initMapZoom();
         });
       } else {
         renderSpeciesSelector();
@@ -4009,6 +4481,7 @@
         updateGoalBox();
         refreshContinueButton();
         injectBabyBatIcons();
+        initMapZoom();
       }
     })();
   </script>
