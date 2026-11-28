@@ -1,6 +1,8 @@
 // Antes do Amanhecer — Service Worker (PWA)
 // Cache-first para o jogo: tudo é um único HTML + manifest + ícones.
-const CACHE_NAME = 'antes-do-amanhecer-v2';
+// IMPORTANTE: ao publicar mudanças no jogo, incremente o sufixo -vN abaixo
+// para que o novo service worker limpe o cache antigo e baixe a nova versão.
+const CACHE_NAME = 'antes-do-amanhecer-v3';
 const ASSETS = [
   './',
   './index.html',
