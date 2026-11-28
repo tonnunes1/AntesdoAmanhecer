@@ -2,7 +2,7 @@
 // Cache-first para o jogo: tudo é um único HTML + manifest + ícones.
 // IMPORTANTE: ao publicar mudanças no jogo, incremente o sufixo -vN abaixo
 // para que o novo service worker limpe o cache antigo e baixe a nova versão.
-const CACHE_NAME = 'antes-do-amanhecer-v4';
+const CACHE_NAME = 'antes-do-amanhecer-v5';
 const ASSETS = [
   './',
   './index.html',
