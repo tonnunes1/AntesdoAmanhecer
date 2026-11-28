@@ -15,6 +15,7 @@ O jogo agora é uma **Progressive Web App (PWA)**: pode ser **instalado no naveg
 - **Ícones:** `icon-192.png` e `icon-512.png` (morcego sobre o fundo escuro do jogo, com brilho âmbar).
 - **`<head>` do HTML:** `<link rel="manifest">`, `<meta name="theme-color">`, ícones e metadados iOS (`apple-touch-icon`, `apple-mobile-web-app-*`).
 - **Registro do SW:** script no fim do `<body>` registra `sw.js` apenas em contexto seguro (`https:` ou `localhost`).
+- **GitHub Pages (HTTPS):** workflow `.github/workflows/deploy-pages.yml` publica a branch `versao-para-android` automaticamente a cada push; `index.html` redireciona a URL raiz para o jogo.
 - **Como instalar no Android:** abra o jogo via **HTTPS** (ex.: GitHub Pages) → menu ⋮ → **"Instalar app"** / **"Adicionar à tela inicial"**. ⚠️ Não é possível instalar via `file://` (abrir o arquivo direto) — é preciso servir o site por HTTPS.
 
 ### 📜 Crônicas da Noite em destaque (card único, ordem cronológica)
